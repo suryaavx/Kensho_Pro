@@ -5041,22 +5041,80 @@
     const matchedTolAdd = new Uint8Array(rawAdded.length);
     const qFn = qStr;
 
+    // Build sorted X-interval indices for large type|layer buckets (>32) to turn O(N^2) tolerance scans into O(N log N)
+    const indexedBucketsRem = new Map();
+    for (const [bKey, candList] of bucketsRem.entries()) {
+      if (candList.length > 32) {
+        const items = candList.map(ir => {
+          const bb = rawRemoved[ir]._bbox;
+          const x0 = (bb && Number.isFinite(bb.minX)) ? bb.minX : -1e18;
+          const x1 = (bb && Number.isFinite(bb.maxX)) ? bb.maxX : 1e18;
+          const y0 = (bb && Number.isFinite(bb.minY)) ? bb.minY : -1e18;
+          const y1 = (bb && Number.isFinite(bb.maxY)) ? bb.maxY : 1e18;
+          return { ir, x0, x1, y0, y1 };
+        });
+        items.sort((a, b) => a.x0 - b.x0);
+        const m = items.length;
+        const irA = new Int32Array(m);
+        const x0A = new Float64Array(m), x1A = new Float64Array(m), pMaxX = new Float64Array(m);
+        const y0A = new Float64Array(m), y1A = new Float64Array(m);
+        let runMax = -Infinity;
+        for (let i = 0; i < m; i++) {
+          const it = items[i];
+          irA[i] = it.ir; x0A[i] = it.x0; x1A[i] = it.x1;
+          if (it.x1 > runMax) runMax = it.x1;
+          pMaxX[i] = runMax; y0A[i] = it.y0; y1A[i] = it.y1;
+        }
+        indexedBucketsRem.set(bKey, { m, irA, x0A, x1A, pMaxX, y0A, y1A });
+      }
+    }
+
+    const tolPad = Math.max(tol * 2.5, 1e-3);
     for (let ia = 0; ia < rawAdded.length; ia++) {
       const eB = rawAdded[ia];
       const normB = eB._normEnt || eB;
       const bKey = `${eB.type}|${normLayerName(eB.layer, false)}`;
-      const candList = bucketsRem.get(bKey);
-      if (!candList || !candList.length) continue;
-      for (let cIdx = 0; cIdx < candList.length; cIdx++) {
-        const ir = candList[cIdx];
-        if (matchedTolRem[ir]) continue;
-        const eA = rawRemoved[ir];
-        if (isSameEntityWithinTol(eA, normB, tol, parsedA, parsedB, qFn, unitRatio)) {
-          matchedTolRem[ir] = 1;
-          matchedTolAdd[ia] = 1;
-          unchanged.push(eA);
-          unchangedCount++;
-          break;
+      const idxObj = indexedBucketsRem.get(bKey);
+      if (idxObj) {
+        const bbB = eB._bbox;
+        const qMinX = (bbB && Number.isFinite(bbB.minX)) ? bbB.minX - tolPad : -1e18;
+        const qMaxX = (bbB && Number.isFinite(bbB.maxX)) ? bbB.maxX + tolPad : 1e18;
+        const qMinY = (bbB && Number.isFinite(bbB.minY)) ? bbB.minY - tolPad : -1e18;
+        const qMaxY = (bbB && Number.isFinite(bbB.maxY)) ? bbB.maxY + tolPad : 1e18;
+        let lo = 0, hi = idxObj.m - 1, right = -1;
+        while (lo <= hi) {
+          const mid = (lo + hi) >>> 1;
+          if (idxObj.x0A[mid] <= qMaxX) { right = mid; lo = mid + 1; }
+          else hi = mid - 1;
+        }
+        for (let k = right; k >= 0; k--) {
+          if (idxObj.pMaxX[k] < qMinX) break;
+          if (idxObj.x1A[k] < qMinX || idxObj.y1A[k] < qMinY || idxObj.y0A[k] > qMaxY) continue;
+          const ir = idxObj.irA[k];
+          if (matchedTolRem[ir]) continue;
+          const eA = rawRemoved[ir];
+          if (isSameEntityWithinTol(eA, normB, tol, parsedA, parsedB, qFn, unitRatio)) {
+            matchedTolRem[ir] = 1;
+            matchedTolAdd[ia] = 1;
+            unchanged.push(eA);
+            unchangedCount++;
+            break;
+          }
+        }
+      } else {
+        const candList = bucketsRem.get(bKey);
+        if (!candList || !candList.length) continue;
+        for (let cIdx = 0; cIdx < candList.length; cIdx++) {
+          const ir = candList[cIdx];
+          if (matchedTolRem[ir]) continue;
+          const eA = rawRemoved[ir];
+          if (isSameEntityWithinTol(eA, normB, tol, parsedA, parsedB, qFn, unitRatio)) {
+            matchedTolRem[ir] = 1;
+            matchedTolAdd[ia] = 1;
+            unchanged.push(eA);
+            unchangedCount++;
+            break;
+          }
         }
       }
     }

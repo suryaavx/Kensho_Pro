@@ -1,0 +1,165 @@
+{
+  "generatedAt": "2026-11-27T04:40:14.948Z",
+  "product": "Kensho Pro",
+  "version": "1.2.3.2",
+  "build": "KENSHO-2026R2-1240",
+  "allAutomatedChecksPassed": true,
+  "gates": [
+    {
+      "gate": "Existing regression tests (144/144)",
+      "status": "PASS"
+    },
+    {
+      "gate": "New modular regression tests",
+      "status": "PASS"
+    },
+    {
+      "gate": "Critical data loss / recovery integrity",
+      "status": "PASS"
+    },
+    {
+      "gate": "File accuracy & round-trip (DXF/CAM/PDF/Excel)",
+      "status": "PASS"
+    },
+    {
+      "gate": "Malformed input fails safely",
+      "status": "PASS"
+    },
+    {
+      "gate": "Core end-to-end workflows",
+      "status": "PASS"
+    },
+    {
+      "gate": "Memory stability in repeated tests",
+      "status": "PASS"
+    },
+    {
+      "gate": "Offline operation (zero external CDN)",
+      "status": "PASS"
+    },
+    {
+      "gate": "Packaging integrity (package_audit.js)",
+      "status": "PASS"
+    },
+    {
+      "gate": "Windows Portable & Setup artifacts",
+      "status": "BUILT"
+    },
+    {
+      "gate": "Linux clean-host verification",
+      "status": "RUN_ON_LINUX_TARGET"
+    }
+  ],
+  "steps": [
+    {
+      "name": "Fixture Generation",
+      "ok": true,
+      "duration_ms": 147.8,
+      "exitCode": 0
+    },
+    {
+      "name": "Legacy Regression Suite (v21_test_suite.js)",
+      "ok": true,
+      "duration_ms": 1058.3,
+      "exitCode": 0
+    },
+    {
+      "name": "Modular Unit Tests (DXF/CAM/PDF/Excel/Compare)",
+      "ok": true,
+      "duration_ms": 647.7,
+      "exitCode": 0
+    },
+    {
+      "name": "Modular Integration Tests (Filesystem/Recovery/Export)",
+      "ok": true,
+      "duration_ms": 488.8,
+      "exitCode": 0
+    },
+    {
+      "name": "Modular E2E & Offline Tests (Launch/Workflows/Offline)",
+      "ok": true,
+      "duration_ms": 1114.1,
+      "exitCode": 0
+    },
+    {
+      "name": "Modular Performance & Memory Tests",
+      "ok": true,
+      "duration_ms": 1441.8,
+      "exitCode": 0
+    },
+    {
+      "name": "Packaging Integrity Audit (package_audit.js)",
+      "ok": true,
+      "duration_ms": 89.7,
+      "exitCode": 0
+    }
+  ],
+  "performance": [
+    {
+      "timestamp": "2026-11-27T04:40:14.198Z",
+      "version": "1.2.3.2",
+      "build": "KENSHO-2026R2-1240",
+      "benchmark": "small_dxf_load_500",
+      "duration_ms": 8.54,
+      "heap_before_mb": 4.64,
+      "heap_after_mb": 5.97,
+      "heap_delta_mb": 1.33,
+      "notes": "entities=500"
+    },
+    {
+      "timestamp": "2026-11-27T04:40:14.237Z",
+      "version": "1.2.3.2",
+      "build": "KENSHO-2026R2-1240",
+      "benchmark": "medium_dxf_load_5000",
+      "duration_ms": 38.2,
+      "heap_before_mb": 5.97,
+      "heap_after_mb": 13.08,
+      "heap_delta_mb": 7.11,
+      "notes": "entities=5000"
+    },
+    {
+      "timestamp": "2026-11-27T04:40:14.356Z",
+      "version": "1.2.3.2",
+      "build": "KENSHO-2026R2-1240",
+      "benchmark": "medium_dxf_compare_1000",
+      "duration_ms": 119.51,
+      "heap_before_mb": 13.08,
+      "heap_after_mb": 24.01,
+      "heap_delta_mb": 10.93,
+      "notes": "diff_added=1000"
+    },
+    {
+      "timestamp": "2026-11-27T04:40:14.373Z",
+      "version": "1.2.3.2",
+      "build": "KENSHO-2026R2-1240",
+      "benchmark": "large_excel_compare_5000rows",
+      "duration_ms": 16.9,
+      "heap_before_mb": 24.02,
+      "heap_after_mb": 16.53,
+      "heap_delta_mb": -7.49,
+      "notes": "changedCells=50"
+    },
+    {
+      "timestamp": "2026-11-27T04:40:14.427Z",
+      "version": "1.2.3.2",
+      "build": "KENSHO-2026R2-1240",
+      "benchmark": "repeated_pixel_diff_10x_256px",
+      "duration_ms": 53.42,
+      "heap_before_mb": 16.53,
+      "heap_after_mb": 16.77,
+      "heap_delta_mb": 0.24,
+      "notes": "runs=10"
+    },
+    {
+      "timestamp": "2026-11-27T04:40:14.443Z",
+      "version": "1.2.3.2",
+      "build": "KENSHO-2026R2-1240",
+      "benchmark": "export_3d_4view_dxf",
+      "duration_ms": 15.98,
+      "heap_before_mb": 16.77,
+      "heap_after_mb": 15.52,
+      "heap_delta_mb": -1.25,
+      "notes": "bytes=58618"
+    }
+  ]
+}

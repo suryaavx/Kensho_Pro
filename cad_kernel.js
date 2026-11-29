@@ -653,7 +653,17 @@
     }
 
     static deserialize(jsonStr) {
-      const data = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+      let data = jsonStr;
+      if (typeof jsonStr === 'string') {
+        try {
+          data = JSON.parse(jsonStr);
+        } catch (err) {
+          throw new Error('Invalid .kensho3d parametric file: malformed JSON.');
+        }
+      }
+      if (!data || typeof data !== 'object') {
+        throw new Error('Invalid .kensho3d parametric file: expected object payload.');
+      }
       const doc = new CADDocument(data.name || 'Part1');
       doc.unitName = data.unitName || 'mm';
       doc.material = data.material || 'Aluminum 6061-T6';

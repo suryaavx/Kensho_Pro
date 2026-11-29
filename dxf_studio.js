@@ -3809,7 +3809,7 @@
       rect: 'RECTANG: Click first corner point, then opposite corner point (uses active Thickness/Lineweight).',
       triangle: StudioState.triangleFixedSize
         ? `TRIANGLE (1-Click Fixed W=${StudioState.triangleWidth} × H=${StudioState.triangleHeight}, ${StudioState.triangleType}): Click anywhere to place triangle.`
-        : `TRIANGLE (${StudioState.triangleType}): Click base corner, then drag/click opposite corner to set Width & Height — or enable 1-Click W×H in the ribbon.`,
+        : `TRIANGLE (${StudioState.triangleType}): Click base corner, then drag/click opposite corner to set Width & Height — or enable 1-Click W×H in the ribbon.`, 
       circle: 'CIRCLE: Click center point, then radius point.',
       arc: 'ARC: Click center point, then radius/start point, then end angle point.',
       ellipse: 'ELLIPSE: Click center point, then major axis endpoint.',
@@ -6667,6 +6667,10 @@
     ds._isActiveDXFSession = true;
     ds._isSampleDXF = false;
     StudioState.selectedIds.clear();
+    StudioState.tempPoints = [];
+    StudioState.hoverEntityId = null;
+    StudioState.undoStack = [];
+    StudioState.redoStack = [];
     if (typeof ds.syncLayerSetsFromParsers === 'function') ds.syncLayerSetsFromParsers();
     renderDXFDocTabs();
     refreshAllUI();

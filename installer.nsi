@@ -2,7 +2,7 @@ Unicode true
 !define APPNAME "Kensho Pro"
 !define APPEXE "Kensho Pro.exe"
 !define VERSION "1.2.3.2"
-!define BUILD_VERSION "O1R0A7N5G0E002026A1232"
+!define BUILD_VERSION "KENSHO-2026R2-1240"
 !define PUBLISHER "Kensho Studio"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\KenshoPro"
 !define LEGACY_UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\RedlinePro"

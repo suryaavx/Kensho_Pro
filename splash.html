@@ -194,7 +194,7 @@
       <img src="build/logo.png" alt="Kensho Pro Logo" class="brand-logo" onerror="this.onerror=null;this.src='build/icon.png';" />
       <div class="brand-meta">
         <div class="brand-name">Kensho Pro</div>
-        <div class="brand-ver">Version 1.2.3.2 STABLE &middot; O1R0A7N5G0E002026A1232</div>
+        <div class="brand-ver">Version 1.2.3.2 STABLE &middot; KENSHO-2026R2-1240</div>
       </div>
     </div>
 
@@ -219,10 +219,10 @@
   <script src="thinking_orbs.js"></script>
   <script>
     (function () {
-      const TOTAL_BOOT_MS = 15000;
+      const TOTAL_BOOT_MS = 7000;
       const stages = [
         { at: 0.00, label: 'Initializing GPU & Runtime…',      files: 'gpu_engine.js · preload.js',                           orb: 'working' },
-        { at: 0.14, label: 'Loading Compare Engine…',          files: 'dxf_compare_core.js · compare_memory_guard.js',        orb: 'searching' },
+        { at: 0.14, label: 'Loading Compare Engine…',          files: 'dxf_compare_core.js · excel_compare.js · compare_memory_guard.js',        orb: 'searching' },
         { at: 0.28, label: 'Loading PCB CAM Engine…',          files: 'cam_engine.js · worker_engine.js',                     orb: 'solving' },
         { at: 0.43, label: 'Loading AutoCAD DXF Studio…',      files: 'dxf_engine.js · dxf_studio.js · dxf_studio_tools.js',  orb: 'shaping' },
         { at: 0.58, label: 'Loading 3D CAD & SolidWorks…',     files: 'cad_kernel.js · cad3d_engine.js · solidworks_studio.js', orb: 'weaving' },

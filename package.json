@@ -9,7 +9,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node tests/v21_test_suite.js",
+    "test": "node Tests/v21_test_suite.js",
     "dist:dir": "node package_audit.js --fix && electron-builder --win dir --x64 && node package_audit.js --verify-dist dist/win-unpacked --fix",
     "dist:portable": "electron-builder --win portable --prepackaged dist/win-unpacked --x64",
     "patch:exe": "node patch_exe.js \"dist/win-unpacked/Kensho Pro.exe\" build/icon.ico",
@@ -22,7 +22,13 @@
     "build": "npm run dist:all",
     "dist": "npm run dist:all",
     "pack": "npm run dist:dir",
-    "audit:pkg": "node package_audit.js --fix"
+    "audit:pkg": "node package_audit.js --fix",
+    "test:unit": "node --test Tests/unit/*/*.test.js",
+    "test:integration": "node --test Tests/integration/*/*.test.js",
+    "test:e2e": "node --test Tests/e2e/*/*.test.js",
+    "test:perf": "node tools/run-performance-tests.js",
+    "test:quality": "node tools/run-quality-checks.js",
+    "report:quality": "node tools/generate-quality-report.js"
   },
   "devDependencies": {
     "electron": "^45.3.2",
@@ -43,6 +49,7 @@
       "pro.js",
       "LICENSE.txt",
       "build/logo.png",
+      "excel_compare.js",
       "app.js",
       "editor.js",
       "menu.js",
@@ -109,7 +116,7 @@
       "category": "Graphics;Engineering;Office;",
       "executableName": "kensho-pro",
       "synopsis": "Engineering Drawing Compare, PDF Markup Studio, AutoCAD DXF & CAM Workbench",
-      "description": "Kensho Pro 1.2.3.2 Stable (Build O1R0A7N5G0E002026A1232): Compare engineering drawings pixel-by-pixel, inspect PCB Gerber RS-274X / Excellon Drill / IPC-D-356 netlists, import/export AutoCAD DXF, 3D STEP OpenGL GPU, and edit/markup PDFs 100% offline.",
+      "description": "Kensho Pro 1.2.3.2 Stable (Build KENSHO-2026R2-1240): Compare engineering drawings pixel-by-pixel, inspect PCB Gerber RS-274X / Excellon Drill / IPC-D-356 netlists, import/export AutoCAD DXF, 3D STEP OpenGL GPU, and edit/markup PDFs 100% offline.",
       "mimeTypes": [
         "application/pdf",
         "image/vnd.dxf",
@@ -169,7 +176,7 @@
       "worker.js",
       "lib/**"
     ],
-    "buildVersion": "O1R0A7N5G0E002026A1232"
+    "buildVersion": "KENSHO-2026R2-1240"
   },
   "dependencies": {
     "pdf-lib": "1.17.1",
@@ -181,6 +188,6 @@
     "node": ">=18.0.0"
   },
   "displayVersion": "1.2.3.2",
-  "buildVersion": "O1R0A7N5G0E002026A1232",
+  "buildVersion": "KENSHO-2026R2-1240",
   "releaseChannel": "Stable"
 }

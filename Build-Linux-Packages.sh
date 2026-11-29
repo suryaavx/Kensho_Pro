@@ -15,12 +15,12 @@ echo "  Building Kensho Pro 1.2.3.2 Linux Portable & Setup Suite"
 echo "============================================================"
 
 if [ ! -d "node_modules/electron" ] || [ ! -d "node_modules/electron-builder" ]; then
-  echo "[1/4] Installing dependencies..."
-  if ! npm install --no-audit --no-fund; then
-    echo "[WARN] npm install failed with existing lockfile; removing stale package-lock.json and retrying..."
-    rm -f package-lock.json
-    npm install --no-audit --no-fund
+  echo "[1/4] Installing locked dependencies deterministically (npm ci)..."
+  if [ ! -f "package-lock.json" ]; then
+    echo "[ERROR] package-lock.json is missing. Refusing to build with unlocked dependencies."
+    exit 1
   fi
+  npm ci --no-audit --no-fund
 fi
 
 echo "[2/4] Auditing package files & building unpacked Linux x64 application directory..."

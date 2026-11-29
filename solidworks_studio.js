@@ -162,12 +162,28 @@
     let bestPt = null, bestD = 26 * dpr;
     for (const b of model.bodies) {
       if (b.visible === false) continue;
-      for (const ed of (b.edges || [])) {
-        for (const rawP of (ed.pts || [])) {
-          const p = getExplodedPoint(rawP, b.center, stats.center);
-          const pr = projectPoint3D(p, stats.center, effScale, cv.width, cv.height, SWState.yaw, SWState.pitch, SWState.panX * dpr, SWState.panY * dpr);
-          const d = Math.hypot(pr.sx - sx, pr.sy - sy);
-          if (d < bestD) { bestD = d; bestPt = p; }
+      const hasEdges = Array.isArray(b.edges) && b.edges.length > 0;
+      if (hasEdges) {
+        for (const ed of b.edges) {
+          for (const rawP of (ed.pts || [])) {
+            const p = getExplodedPoint(rawP, b.center, stats.center);
+            const pr = projectPoint3D(p, stats.center, effScale, cv.width, cv.height, SWState.yaw, SWState.pitch, SWState.panX * dpr, SWState.panY * dpr);
+            const d = Math.hypot(pr.sx - sx, pr.sy - sy);
+            if (d < bestD) { bestD = d; bestPt = p; }
+          }
+        }
+      } else if (Array.isArray(b.tris)) {
+        const triStep = b.tris.length > 6000 ? Math.ceil(b.tris.length / 6000) : 1;
+        for (let ti = 0; ti < b.tris.length; ti += triStep) {
+          const t = b.tris[ti];
+          if (!t) continue;
+          for (const rawP of [t.a, t.b, t.c]) {
+            if (!rawP) continue;
+            const p = getExplodedPoint(rawP, b.center, stats.center);
+            const pr = projectPoint3D(p, stats.center, effScale, cv.width, cv.height, SWState.yaw, SWState.pitch, SWState.panX * dpr, SWState.panY * dpr);
+            const d = Math.hypot(pr.sx - sx, pr.sy - sy);
+            if (d < bestD) { bestD = d; bestPt = p; }
+          }
         }
       }
     }
@@ -178,7 +194,19 @@
     const cv = $('#sw-canvas');
     if (!cv || !cv.width) return null;
     render3DCanvas();
-    const dataUrl = cv.toDataURL('image/png');
+    const glCv = $('#sw-gl-canvas');
+    let srcCanvas = cv;
+    if (glCv && !glCv.hidden && glCv.width > 0 && glCv.height > 0) {
+      const comp = document.createElement('canvas');
+      comp.width = cv.width;
+      comp.height = cv.height;
+      const cctx = comp.getContext('2d');
+      cctx.drawImage(cv, 0, 0);
+      try { cctx.drawImage(glCv, 0, 0, comp.width, comp.height); } catch (_) {}
+      srcCanvas = comp;
+    }
+    const dataUrl = srcCanvas.toDataURL('image/png');
+    if (srcCanvas !== cv) { srcCanvas.width = 0; srcCanvas.height = 0; }
     const bin = atob((dataUrl.split(',')[1]) || '');
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -1121,6 +1149,9 @@
     SWState.explodeFactor = next.explodeFactor || 0;
     SWState.compareMode = false;
     SWState.selectedBodyId = null;
+    SWState.measurePts = [];
+    SWState.undoStack = [];
+    SWState.redoStack = [];
     SWState._visBodiesCache = null;
     if ($('#sw-explode-range')) $('#sw-explode-range').value = Math.round(SWState.explodeFactor * 100);
     if (typeof window !== 'undefined' && window.KenshoGPU && window.KenshoGPU.invalidateCache) window.KenshoGPU.invalidateCache();
@@ -1639,6 +1670,7 @@
       cv.addEventListener('dragover', e => { e.preventDefault(); });
       cv.addEventListener('drop', async e => {
         e.preventDefault();
+        e.stopPropagation();
         const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
         if (files.length) await openMultiple3DFiles(files, 'A');
       });

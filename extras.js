@@ -19,7 +19,7 @@ const enc = s => new TextEncoder().encode(s);
 
 // ---------------------------------------------------------------- tabs
 const T = { list: [], cur: -1, sig: '' };
-const SKIP_SNAP_KEYS = new Set(['doc', '_renderTask', '_renderPromise', '_rendering', '_renderQueued', '_lastRenderKey', '_lastRenderDoc', '_pageCanvasCache', '_tcCache', 'vp', 'titems', 'hov', 'inlineText', 'inlineTable', 'hist', 'redo', 'annUndo', 'annRedo']);
+const SKIP_SNAP_KEYS = new Set(['doc', '_renderTask', '_renderPromise', '_rendering', '_renderQueued', '_lastRenderKey', '_lastRenderDoc', '_pageCanvasCache', '_tcCache', 'vp', 'titems', 'hov', 'inlineText', 'inlineTable', 'hist', 'redo', 'annUndo', 'annRedo', '_zooming', 'penCur', 'tmp', '_wheelZoomT']);
 const cloneBucket = map => { const out = {}; for (const k of Object.keys(map || {})) out[k] = (map[k] || []).map(a => ({ ...a, _loadingImg: false, pts: a.pts ? a.pts.map(p => [...p]) : undefined, tableSpec: a.tableSpec ? JSON.parse(JSON.stringify(a.tableSpec)) : undefined })); return out; };
 const snap = () => { if (RE.commitInlineTextEditor) RE.commitInlineTextEditor(); if (RE.commitInlineTableEditor) RE.commitInlineTableEditor(); const o = {}; for (const k in E) if (!SKIP_SNAP_KEYS.has(k)) o[k] = E[k]; o.ann = cloneBucket(E.ann); o.meas = cloneBucket(E.meas); o.pages = new Set(E.pages || []); return o; };
 const dirtyOf = t => !!t.bytes && (
@@ -49,6 +49,7 @@ T.switchTo = async i => {
   if (i === T.cur || !T.list[i]) return;
   if (T.cur >= 0 && T.list[T.cur]) T.list[T.cur] = snap();
   Object.assign(E, T.list[i]);
+  E._zooming = false; E.penCur = null; E.tmp = null;
   E.hist = []; E.redo = []; E.annUndo = []; E.annRedo = [];
   T.cur = i;
   window.busy(true);

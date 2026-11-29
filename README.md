@@ -1,7 +1,7 @@
-# Kensho Pro 1.2.3.2 — Enterprise-Grade Engineering Review & Compare Studio
+# Kensho Pro 1.0 — Enterprise-Grade Engineering Review & Compare Studio
 
 **Publisher / Developer:** Kensho Studio · [textportdocx.in](https://textportdocx.in)  
-**Version:** 1.2.3.2<br>
+**Version:** 1.2.3.2  
 **License:** 100% Free for both commercial and personal engineering use.  
 **Privacy & Security:** 100% Offline. Zero telemetry, zero network calls, zero external API dependencies. All PDF, CAD, and CAM operations run completely client-side in pure JavaScript and Web Workers.
 
@@ -10,12 +10,6 @@
 ## Overview
 
 Kensho Pro 1.0 transforms the application from a standard drawing diff tool into a complete, lightweight, Swiss Army Knife engineering review workbench (industrial PDF markup and PCB CAM engineering workbench, completely free and offline).
-
-## Application Preview
-
-![Kensho Pro SolidWorks Studio workspace](docs/images/kensho-pro-solidworks-studio.png)
-
-The SolidWorks Studio workspace combines a categorized toolbar, feature manager tree, interactive 3D CAD viewport, and mass and properties panel in one engineering review interface.
 
 ---
 

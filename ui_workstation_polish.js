@@ -1,7 +1,7 @@
 /* ============================================================================
  * Kensho Pro — Workstation UI Polish, Command Palette (Ctrl+K),
  * Unified Status Bar, Zen Focus Mode, Compact Density & Toast System
- * Version 1.2.3.2 (Build O1R0A7N5G0E002026A1232)
+ * Version 1.2.3.2 (Build KENSHO-2026R2-1240)
  * ============================================================================ */
 (function (global) {
   'use strict';
@@ -230,20 +230,51 @@
       { id: 'studio-dxf',        cat: 'Studio', title: 'Switch to 2D CAD / DXF Studio',      kbd: 'Ctrl+3', run: () => switchStudio('dxf') },
       { id: 'studio-solidworks', cat: 'Studio', title: 'Switch to SolidWorks 3D / STEP',     kbd: 'Ctrl+4', run: () => switchStudio('solidworks') },
 
-      // File & Compare
-      { id: 'file-open-a',       cat: 'File',   title: 'Open Base Drawing (Rev A)',          kbd: 'Rev A',  run: () => { switchStudio('compare'); clickIfPresent('rp-cmp-open-a-btn'); } },
-      { id: 'file-open-b',       cat: 'File',   title: 'Open Revised Drawing (Rev B)',       kbd: 'Rev B',  run: () => { switchStudio('compare'); clickIfPresent('rp-cmp-open-b-btn'); } },
-      { id: 'file-open-pdf',     cat: 'File',   title: 'Open PDF / DXF in PDF Studio',       kbd: 'Ctrl+O', run: () => { switchStudio('edit'); clickIfPresent('rp-edit-open-btn'); } },
-      { id: 'file-new-blank',    cat: 'File',   title: 'New Blank A4 PDF Sheet',             kbd: 'Ctrl+Shift+B', run: () => { switchStudio('edit'); clickIfPresent('rp-launch-blank'); } },
-      { id: 'file-merge-pdf',    cat: 'File',   title: 'Merge PDF Package',                  kbd: 'PDF',    run: () => { switchStudio('edit'); clickIfPresent('rp-launch-merge'); } },
-      { id: 'file-img-pdf',      cat: 'File',   title: 'Convert Images to PDF',              kbd: 'Import', run: () => { switchStudio('edit'); clickIfPresent('rp-launch-images'); } },
+      // File, Compare & Excel/CSV
+      { id: 'file-open-a',       cat: 'Compare', title: 'Open Base / Old File (Rev A — PDF, Excel/CSV, DXF, CAM)', kbd: 'Rev A', run: () => { switchStudio('compare'); clickIfPresent('openA'); } },
+      { id: 'file-open-b',       cat: 'Compare', title: 'Open Revised / New File (Rev B — PDF, Excel/CSV, DXF, CAM)', kbd: 'Rev B', run: () => { switchStudio('compare'); clickIfPresent('openB'); } },
+      { id: 'cmp-swap-ab',       cat: 'Compare', title: 'Swap Rev A (Old) and Rev B (New)', kbd: 'Swap', run: () => { switchStudio('compare'); clickIfPresent('swap'); } },
+      { id: 'cmp-next-diff',     cat: 'Compare', title: 'Jump to Next Difference / Excel Deviation', kbd: 'N', run: () => { switchStudio('compare'); if (global.ACT && global.ACT.nextDiff) global.ACT.nextDiff(); } },
+      { id: 'cmp-prev-diff',     cat: 'Compare', title: 'Jump to Previous Difference / Excel Deviation', kbd: 'P', run: () => { switchStudio('compare'); if (global.ACT && global.ACT.prevDiff) global.ACT.prevDiff(); } },
+      { id: 'cmp-scan-all',      cat: 'Compare', title: 'Scan All Pages for Differences', kbd: 'R', run: () => { switchStudio('compare'); if (global.ACT && global.ACT.rescan) global.ACT.rescan(); } },
+      { id: 'cmp-export-csv',    cat: 'Compare', title: 'Export Excel / Drawing Diff Report (CSV)', kbd: 'CSV', run: () => { if (document.getElementById('xc-export-csv')) clickIfPresent('xc-export-csv'); else if (global.ACT && global.ACT.saveCsv) global.ACT.saveCsv(); } },
 
-      // Workspace UI
+      // PDF Studio
+      { id: 'file-open-pdf',     cat: 'PDF',    title: 'Open One or Multiple PDFs / Images in PDF Studio', kbd: 'Ctrl+O', run: () => { switchStudio('edit'); clickIfPresent('eOpen'); } },
+      { id: 'pdf-pen-tool',      cat: 'PDF',    title: 'PDF Studio: Freehand Pen Tool', kbd: 'P', run: () => { switchStudio('edit'); const b = document.querySelector('#tools [data-t="draw"]'); if (b) b.click(); } },
+      { id: 'file-new-blank',    cat: 'PDF',    title: 'New Blank A4 PDF Sheet', kbd: 'Ctrl+Shift+B', run: () => { switchStudio('edit'); clickIfPresent('rp-launch-blank'); } },
+      { id: 'pdf-save',          cat: 'PDF',    title: 'Save Current PDF Document', kbd: 'Ctrl+S', run: () => { switchStudio('edit'); clickIfPresent('eSave'); } },
+      { id: 'file-merge-pdf',    cat: 'PDF',    title: 'Merge Multiple PDFs into One Package', kbd: 'Merge', run: () => { switchStudio('edit'); clickIfPresent('rp-launch-merge'); } },
+      { id: 'file-img-pdf',      cat: 'PDF',    title: 'Convert Images to PDF', kbd: 'Import', run: () => { switchStudio('edit'); clickIfPresent('rp-launch-images'); } },
+
+      // CAD / DXF Studio
+      { id: 'dxf-open',          cat: 'CAD',    title: 'CAD Studio: Open One or Multiple DXF / DWG Files', kbd: 'Open', run: () => { switchStudio('dxf'); clickIfPresent('dxf-st-open'); } },
+      { id: 'dxf-new',           cat: 'CAD',    title: 'CAD Studio: New Blank DXF Drawing', kbd: 'New', run: () => { switchStudio('dxf'); clickIfPresent('dxf-st-blank'); } },
+      { id: 'dxf-tri',           cat: 'CAD',    title: 'CAD Studio: Draw Triangle (Width & Height)', kbd: 'TRI', run: () => { switchStudio('dxf'); if (global.DXFStudio && global.DXFStudio.setActiveTool) global.DXFStudio.setActiveTool('triangle'); } },
+      { id: 'dxf-rect',          cat: 'CAD',    title: 'CAD Studio: Draw Rectangle', kbd: 'REC', run: () => { switchStudio('dxf'); if (global.DXFStudio && global.DXFStudio.setActiveTool) global.DXFStudio.setActiveTool('rect'); } },
+      { id: 'dxf-line',          cat: 'CAD',    title: 'CAD Studio: Draw Line Segment', kbd: 'L', run: () => { switchStudio('dxf'); if (global.DXFStudio && global.DXFStudio.setActiveTool) global.DXFStudio.setActiveTool('line'); } },
+      { id: 'dxf-extents',       cat: 'CAD',    title: 'CAD Studio: Zoom Extents (Fit Drawing)', kbd: 'ZE', run: () => { switchStudio('dxf'); clickIfPresent('dxf-st-ze'); } },
+      { id: 'dxf-save',          cat: 'CAD',    title: 'CAD Studio: Save AutoCAD DXF File', kbd: 'Ctrl+S', run: () => { switchStudio('dxf'); clickIfPresent('dxf-st-save'); } },
+
+      // SolidWorks 3D Studio
+      { id: 'sw-new',            cat: '3D CAD', title: 'SolidWorks 3D: New Parametric Part', kbd: 'New', run: () => { switchStudio('solidworks'); clickIfPresent('sw-new-part'); } },
+      { id: 'sw-open',           cat: '3D CAD', title: 'SolidWorks 3D: Open STEP / STL / OBJ (Multi-File)', kbd: 'Open', run: () => { switchStudio('solidworks'); clickIfPresent('sw-open-a'); } },
+      { id: 'sw-exp-dxf',        cat: '3D CAD', title: 'SolidWorks 3D: Export STEP / Part as AutoCAD DXF', kbd: 'DXF', run: () => { switchStudio('solidworks'); if (global.SolidWorksStudio && global.SolidWorksStudio.exportSTEPToDXFDialog) global.SolidWorksStudio.exportSTEPToDXFDialog(); } },
+      { id: 'sw-4view',          cat: '3D CAD', title: 'SolidWorks 3D: Open 4-View Drawing in CAD Studio', kbd: '4-View', run: () => { switchStudio('solidworks'); clickIfPresent('sw-make-2d'); } },
+      { id: 'sw-exp-step',       cat: '3D CAD', title: 'SolidWorks 3D: Export STEP (.step)', kbd: 'STEP', run: () => { switchStudio('solidworks'); clickIfPresent('sw-exp-step'); } },
+      { id: 'sw-iso',            cat: '3D CAD', title: 'SolidWorks 3D: Fit & Reset Isometric View', kbd: 'F', run: () => { switchStudio('solidworks'); if (global.SolidWorksStudio && global.SolidWorksStudio.setView) global.SolidWorksStudio.setView('iso'); } },
+      { id: 'sw-reset-explode',  cat: '3D CAD', title: 'SolidWorks 3D: Reset Exploded View (0%)', kbd: '0%', run: () => { switchStudio('solidworks'); const el = document.getElementById('sw-explode-range'); if (el) { el.value = 0; el.dispatchEvent(new Event('input')); } } },
+
+      // Workspace, Settings & Help
+      { id: 'ui-settings',       cat: 'Settings', title: 'Open Workstation Settings (Themes, Language, Shortcuts)', kbd: 'Ctrl+,', run: () => clickIfPresent('top-settings-btn') },
+      { id: 'ui-settings-theme', cat: 'Settings', title: 'Change Color Theme in Settings (Appearance)', kbd: 'Theme', run: () => { if (global.UIRibbon && global.UIRibbon.openSettingsModal) global.UIRibbon.openSettingsModal('appearance'); else clickIfPresent('top-settings-btn'); } },
+      { id: 'ui-shortcuts',      cat: 'Help',   title: 'Open Keyboard Shortcuts Reference', kbd: 'F1', run: () => { if (global.UIRibbon && global.UIRibbon.openShortcutsModal) global.UIRibbon.openShortcutsModal(); else clickIfPresent('top-settings-btn'); } },
+      { id: 'ui-about',          cat: 'Help',   title: 'About Kensho Pro (Version & Build Info)', kbd: 'About', run: () => clickIfPresent('about-btn') },
+      { id: 'ui-license',        cat: 'Help',   title: 'View License & EULA', kbd: 'EULA', run: () => clickIfPresent('about-license-btn') },
       { id: 'ui-zen',            cat: 'View',   title: 'Toggle Zen Focus Mode (Maximize Canvas)', kbd: 'Ctrl+\\', run: () => toggleZenMode() },
       { id: 'ui-density',        cat: 'View',   title: 'Toggle UI Density (Compact / Comfortable)', kbd: 'Density', run: () => toggleDensity() },
       { id: 'ui-free-ram',       cat: 'System', title: 'Free Workspace Memory (Purge Caches & GC)', kbd: 'RAM', run: () => reclaimMemoryNow(true) },
-      { id: 'ui-settings',       cat: 'View',   title: 'Open Workstation Settings',          kbd: 'Ctrl+,', run: () => clickIfPresent('top-settings-btn') },
-      { id: 'ui-theme-toggle',   cat: 'Theme',  title: 'Quick Toggle Dark / Light Mode',     kbd: 'Ctrl+Shift+D', run: () => clickIfPresent('theme') }
+      { id: 'ui-theme-toggle',   cat: 'Theme',  title: 'Quick Toggle Dark / Light Mode', kbd: 'Ctrl+Shift+D', run: () => clickIfPresent('theme') }
     ];
 
     THEME_LIST.forEach(t => {
@@ -458,7 +489,7 @@
         '<button type="button" id="kp-sb-cmd" class="kp-sb-item kp-sb-kbd-hint" title="Open Command Palette (Ctrl+K)">Ctrl+K</button>' +
         '<span class="kp-sb-sep"></span>' +
         '<span class="kp-sb-gpu" id="kp-sb-gpu" title="Hardware OpenGL/WebGL GPU Acceleration" style="padding:1px 6px;border-radius:4px;border:1px solid var(--line2);font-size:10.5px;color:var(--acc-bright,var(--acc))">GPU: OpenGL</span>' +
-        '<span class="kp-sb-ver" title="Build O1R0A7N5G0E002026A1232">v1.2.3.2 Stable (O1R0A7N5G0E002026A1232)</span>' +
+        '<span class="kp-sb-ver" title="Build KENSHO-2026R2-1240">v1.2.3.2 Stable (KENSHO-2026R2-1240)</span>' +
       '</div>';
     document.body.appendChild(bar);
 

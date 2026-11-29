@@ -12,6 +12,8 @@ function setTheme(t) {
   try { localStorage.setItem('theme', eff); } catch (e) {}
   const topSel = document.getElementById('theme-preset-sel');
   if (topSel && topSel.value !== eff) topSel.value = eff;
+  const setSel = document.getElementById('set-page-theme-preset');
+  if (setSel && setSel.value !== eff) setSel.value = eff;
   const sel = document.getElementById('kdock-theme-sel');
   if (isLight) {
     if (sel && sel.value !== 'light') sel.value = 'light';
@@ -41,6 +43,9 @@ function setTheme(t) {
   }
   if (typeof window !== 'undefined' && window.DXFStudio && typeof window.DXFStudio.renderCanvas === 'function' && document.body && document.body.dataset.view === 'dxf') {
     window.DXFStudio.renderCanvas();
+  }
+  if (typeof window !== 'undefined' && window.SolidWorksStudio && typeof window.SolidWorksStudio.render3DCanvas === 'function' && document.body && document.body.dataset.view === 'solidworks') {
+    window.SolidWorksStudio.render3DCanvas();
   }
 }
 if (typeof document !== 'undefined') {
@@ -601,7 +606,8 @@ async function previewSingleSlot(k, pageNum = 1, preserveView = false) {
       }
       if ($('#sum')) {
         const other = k === 'A' ? 'Revised (B)' : 'Base (A)';
-        $('#sum').innerHTML = `<b>Slot ${k} Preview:</b> ${(S.names[k] || '')} (Page ${n} of ${S[k].numPages})<br><span style="color:var(--mute)">Open ${other} to run full difference analysis.</span>`;
+        const safeSlotName = String(S.names[k] || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        $('#sum').innerHTML = `<b>Slot ${k} Preview:</b> ${safeSlotName} (Page ${n} of ${S[k].numPages})<br><span style="color:var(--mute)">Open ${other} to run full difference analysis.</span>`;
       }
       if ($('#list')) $('#list').innerHTML = '';
       if ($('#text')) $('#text').innerHTML = '';
@@ -622,6 +628,13 @@ async function previewSingleSlot(k, pageNum = 1, preserveView = false) {
 async function openBytes(k, buf, name, path, skipStart = false) {
   const rawU8Check = buf instanceof Uint8Array ? buf : b2u(buf);
   const isPdfHeader = rawU8Check.length >= 4 && rawU8Check[0] === 0x25 && rawU8Check[1] === 0x50 && rawU8Check[2] === 0x44 && rawU8Check[3] === 0x46;
+  if (!isPdfHeader && /\.(xlsx|xlsm|csv|tsv)$/i.test(name || '') && window.ExcelCompare && typeof window.ExcelCompare.loadSlot === 'function') {
+    await window.ExcelCompare.loadSlot(k || 'A', rawU8Check, name || 'sheet.xlsx', path || '');
+    return;
+  }
+  if (window.ExcelCompare && typeof window.ExcelCompare.hideOverlay === 'function') {
+    window.ExcelCompare.hideOverlay();
+  }
   if (!isPdfHeader && /\.(step|stp|sldprt|sldasm|slddrw|stl|obj|kensho3d)$/i.test(name || '') && typeof window.openSolidWorks3DFile === 'function') {
     await window.openSolidWorks3DFile({ name, bytes: rawU8Check, path }, k || 'A');
     return;
@@ -787,7 +800,7 @@ function setBlinkIntervalMs(ms) {
     clearInterval(S.timer);
     S.timer = setInterval(() => {
       const curtainActive = !!(window.UIRibbon && window.UIRibbon.isCurtainActive && window.UIRibbon.isCurtainActive());
-      if (document.body.dataset.view === 'compare' && !curtainActive) { S.phase ^= 1; paint(); }
+      if (!document.hidden && document.body.dataset.view === 'compare' && !curtainActive && !(window.ExcelCompare && window.ExcelCompare.isActive && window.ExcelCompare.isActive())) { S.phase ^= 1; paint(); }
     }, val);
   }
   if (typeof st === 'function') st(`Blink speed set to ${val}ms.`);
@@ -972,10 +985,11 @@ const ALL_CAM_EXT_LIST = [
 ];
 async function pickCompare(k) {
   const files = await window.native.openFiles({
-    title: 'Open Drawing or Multi-Layer CAM Stack ' + k + (k === 'A' ? ' (Base / Rev A — Select 1 to 100+ CAM Layer Files or PDF/DXF)' : ' (Revised / Rev B — Select 1 to 100+ CAM Layer Files or PDF/DXF)'),
+    title: 'Open ' + (k === 'A' ? 'Rev A — Old / Base File (PDF, Excel/CSV, DXF, CAM)' : 'Rev B — New / Revised File (PDF, Excel/CSV, DXF, CAM)'),
     multi: true,
     filters: [
-      { name: 'All Supported Drawings & Multi-Layer CAM (PDF, Gerber L1-L100, Drill, IPC, DXF, ZIP, Images)', extensions: ['pdf', 'dxf', 'zip', ...ALL_CAM_EXT_LIST, 'png', 'jpg', 'jpeg', 'webp', 'bmp', 'kensho', 'redline'] },
+      { name: 'All Supported Drawings, Excel/CSV & Multi-Layer CAM (PDF, Excel, CSV, Gerber, Drill, IPC, DXF, ZIP, Images)', extensions: ['pdf', 'xlsx', 'xlsm', 'csv', 'tsv', 'dxf', 'zip', ...ALL_CAM_EXT_LIST, 'png', 'jpg', 'jpeg', 'webp', 'bmp', 'kensho', 'redline'] },
+      { name: 'Excel & CSV Spreadsheets (.xlsx, .xlsm, .csv, .tsv)', extensions: ['xlsx', 'xlsm', 'csv', 'tsv'] },
       { name: 'PCB CAM Stackup (1 to 100+ Layer Files: Gerber, Drill, IPC-D-356, ZIP)', extensions: ['zip', ...ALL_CAM_EXT_LIST, 'txt'] },
       { name: 'PDF Documents', extensions: ['pdf'] },
       { name: 'AutoCAD CAD (DXF / DWG)', extensions: ['dxf', 'dwg'] },
@@ -988,12 +1002,14 @@ async function pickCompare(k) {
   // Stage all selected CAM files into Slot k and open the Pre-Compare CAM Setup Dialog (do NOT auto-start compare!)
   const camFiles = files.filter(f => isCAMExt(f.name) || /\.zip$/i.test(f.name));
   if (camFiles.length > 0 && window.UIRibbon && window.UIRibbon.stageAndPromptCAMFiles) {
+    if (window.ExcelCompare && typeof window.ExcelCompare.hideOverlay === 'function') window.ExcelCompare.hideOverlay();
     await window.UIRibbon.stageAndPromptCAMFiles(camFiles, k);
     return;
   }
 
   const dxfFiles = files.filter(f => /\.(dxf|dwg)$/i.test(f.name));
   if (dxfFiles.length >= 2 && window.UIRibbon && typeof window.UIRibbon.stageAndPromptDXFFiles === "function") {
+    if (window.ExcelCompare && typeof window.ExcelCompare.hideOverlay === 'function') window.ExcelCompare.hideOverlay();
     await window.UIRibbon.stageAndPromptDXFFiles(dxfFiles, null);
     return;
   }
@@ -1013,6 +1029,7 @@ async function pickCompare(k) {
     return;
   }
   if (/\.(dxf|dwg)$/i.test(f.name) && window.openExternalCADOrCAM) {
+    if (window.ExcelCompare && typeof window.ExcelCompare.hideOverlay === 'function') window.ExcelCompare.hideOverlay();
     await window.openExternalCADOrCAM(b2u(f.bytes), f.name, f.path, k);
     return;
   }
@@ -1020,6 +1037,10 @@ async function pickCompare(k) {
 }
 $('#openA').onclick = () => pickCompare('A'); $('#openB').onclick = () => pickCompare('B');
 $('#swap').onclick = () => {
+  if (window.ExcelCompare && window.ExcelCompare.isActive && window.ExcelCompare.isActive()) {
+    window.ExcelCompare.swapSlots();
+    return;
+  }
   if (window.rpPushCompareHistory) window.rpPushCompareHistory('Swap A and B');
   S.gen = (S.gen || 0) + 1; clearRenderCache(); clearMips();
   [S.A, S.B] = [S.B, S.A];
@@ -1171,13 +1192,18 @@ addEventListener('drop', async e => {
 
   const cad3dDropped = rawFiles.filter(x => /\.(step|stp|sldprt|sldasm|slddrw|stl|obj|kensho3d)$/i.test(x.name));
   if (cad3dDropped.length && typeof window.openSolidWorks3DFile === 'function') {
-    await window.openSolidWorks3DFile(cad3dDropped[0], 'A');
-    if (cad3dDropped.length >= 2) await window.openSolidWorks3DFile(cad3dDropped[1], 'B');
+    if (cad3dDropped.length > 2 && window.SolidWorksStudio && typeof window.SolidWorksStudio.openMultiple3DFiles === 'function') {
+      if (typeof window.setView === 'function') window.setView('solidworks');
+      await window.SolidWorksStudio.openMultiple3DFiles(cad3dDropped, 'A');
+    } else {
+      await window.openSolidWorks3DFile(cad3dDropped[0], 'A');
+      if (cad3dDropped.length >= 2) await window.openSolidWorks3DFile(cad3dDropped[1], 'B');
+    }
     return;
   }
-  const allFiles = rawFiles.filter(x => isCAMExt(x.name) || /\.(pdf|dxf|dwg|step|stp|sldprt|sldasm|slddrw|stl|obj|kensho3d|zip|png|jpe?g|webp|bmp|gif)$/i.test(x.name));
+  const allFiles = rawFiles.filter(x => isCAMExt(x.name) || /\.(pdf|dxf|dwg|xlsx|xlsm|csv|tsv|step|stp|sldprt|sldasm|slddrw|stl|obj|kensho3d|zip|png|jpe?g|webp|bmp|gif)$/i.test(x.name));
   if (!allFiles.length) {
-    if (window.rpToast) window.rpToast('Unsupported file format. Drop PDF, Gerber (L1..L100), Drill, IPC-D-356, ZIP, DXF, Image, or .redline files.');
+    if (window.rpToast) window.rpToast('Unsupported file format. Drop PDF, Excel/CSV, Gerber (L1..L100), Drill, IPC-D-356, ZIP, DXF, 3D CAD, Image, or .redline files.');
     return;
   }
 
@@ -1207,7 +1233,9 @@ addEventListener('drop', async e => {
     await loadFile('A', allFiles[0], true);
     await loadFile('B', allFiles[1], false);
   } else if (allFiles.length === 1) {
-    await loadFile(S.A ? 'B' : 'A', allFiles[0], false);
+    const isExcelSingle = /\.(xlsx|xlsm|csv|tsv)$/i.test(allFiles[0].name);
+    const hasSlotA = isExcelSingle ? !!(window.ExcelCompare && window.ExcelCompare.State && window.ExcelCompare.State.slotA) : !!S.A;
+    await loadFile(hasSlotA ? 'B' : 'A', allFiles[0], false);
   }
 });
 
@@ -2262,7 +2290,7 @@ function drawMarkersToContext(x, k, offs, pp, r) {
           x.strokeStyle = pp ? '#1a3cff' : '#ffffff';
           x.beginPath();
           for (let bi = 0; bi < g.subBoxes.length; bi++) {
-            addSubBoxOrTriPath(x, o, g.subBoxes[bi], true);
+            addSubBoxOrTriPath(x, o, g.subBoxes[bi], false);
           }
           x.fill();
           x.stroke();
@@ -2342,12 +2370,22 @@ function drawMarkersToContext(x, k, offs, pp, r) {
       return;
     }
     const pad = r.isNativeDXF ? 1.0 : 2.5;
-    const bx = g.x - pad, by = g.y - pad, bw = g.w + pad * 2, bh = g.h + pad * 2;
-    x.lineWidth = (sel ? 2.5 : 1.45) / k;
+    const bx = Math.max(0, g.x - pad);
+    const by = Math.max(0, g.y - pad);
+    const bw = Math.max(2, Math.min((r.W || (g.x + g.w + pad)) - bx, (g.x + g.w + pad) - bx));
+    const bh = Math.max(2, Math.min((r.H || (g.y + g.h + pad)) - by, (g.y + g.h + pad) - by));
+    x.lineWidth = (sel ? 2.5 : 1.75) / k;
     x.strokeStyle = sel ? (pp ? '#1a3cff' : '#ffffff') : dn ? 'rgba(138,154,147,0.65)' : colBox;
     offs.forEach(o => {
+      if (offs.length >= 2 && !sel) {
+        if (g.kind === 'r' && o > 0) return;
+        if (g.kind === 'a' && o === 0) return;
+      }
       if (sel) {
-        x.fillStyle = pp ? 'rgba(26,60,255,.10)' : 'rgba(255,255,255,.12)';
+        x.fillStyle = pp ? 'rgba(26,60,255,.12)' : 'rgba(255,255,255,.14)';
+        x.fillRect(o + bx, by, bw, bh);
+      } else if (!dn) {
+        x.fillStyle = g.kind === 'a' ? 'rgba(34, 197, 94, 0.14)' : 'rgba(239, 68, 68, 0.14)';
         x.fillRect(o + bx, by, bw, bh);
       }
       x.strokeRect(o + bx, by, bw, bh);
@@ -2576,6 +2614,10 @@ function applyView(fastPan = false) {
   if (window.UIRibbon && window.UIRibbon.updateCurtainClip) window.UIRibbon.updateCurtainClip();
 }
 function fit() {
+  if (window.ExcelCompare && window.ExcelCompare.isActive && window.ExcelCompare.isActive()) {
+    window.ExcelCompare.setZoom(1.0);
+    return;
+  }
   const vp = $('#vp'), cv = $('#cv'); if (!cv.width || !vp.clientWidth) return;
   const hudPadBottom = 52, padTop = 10, padX = 20;
   const availW = Math.max(120, vp.clientWidth - padX * 2);
@@ -2592,6 +2634,10 @@ function fit() {
   if (window.UIRibbon && window.UIRibbon.updateCurtainClip) window.UIRibbon.updateCurtainClip();
 }
 function zoomBy(f) {
+  if (window.ExcelCompare && window.ExcelCompare.isActive && window.ExcelCompare.isActive()) {
+    window.ExcelCompare.setZoom((window.ExcelCompare.State.zoom || 1) * f);
+    return;
+  }
   const vp = $('#vp'), v = S.view, mx = vp.clientWidth / 2, my = vp.clientHeight / 2;
   const prevK = clampZoom(v.k, 0.05, 64.0);
   const k = clampZoom(prevK * (Number.isFinite(f) && f > 0 ? f : 1.0), 0.05, 64.0);
@@ -2918,7 +2964,7 @@ $('#lM').onchange = () => {
 $('#mode').onchange = e => {
   const prevMode = S.mode;
   S.mode = e.target.value; clearInterval(S.timer); S.timer = null;
-  if (S.mode === 'blink') S.timer = setInterval(() => { if (document.body.dataset.view === 'compare') { S.phase ^= 1; paint(); if (S.cur && S.cur.isNativeDXF && typeof window.rpSharpen === 'function') window.rpSharpen(); } }, Math.max(120, Number(S.blinkMs) || 600));
+  if (S.mode === 'blink') S.timer = setInterval(() => { const curtainActive = !!(window.UIRibbon && window.UIRibbon.isCurtainActive && window.UIRibbon.isCurtainActive()); if (!document.hidden && document.body.dataset.view === 'compare' && !curtainActive && !(window.ExcelCompare && window.ExcelCompare.isActive && window.ExcelCompare.isActive())) { S.phase ^= 1; paint(); if (S.cur && S.cur.isNativeDXF && typeof window.rpSharpen === 'function') window.rpSharpen(); } }, Math.max(120, Number(S.blinkMs) || 600));
   if (S.cur) {
     paint();
     if (!S.view || !S.view.k || prevMode === 'side' || S.mode === 'side') fit();
@@ -2930,6 +2976,10 @@ $('#mode').onchange = e => {
   }
 };
 function nextDiff(d) {
+  if (window.ExcelCompare && window.ExcelCompare.isActive && window.ExcelCompare.isActive()) {
+    window.ExcelCompare.stepDeviation(d);
+    return;
+  }
   if (!S.cur) return;
   const n = S.cur.regions.length;
   const i = (S.sel < 0) ? (d > 0 ? 0 : n - 1) : (S.sel + d);
@@ -3143,6 +3193,7 @@ vp.onpointermove = e => {
   if (S.cur && !window.RP_MEASURE) $('#pos').textContent = `x ${fmtUnitVal(x, S.cur.dpi)} ${fmtUnitName()}   y ${fmtUnitVal(y, S.cur.dpi)} ${fmtUnitName()}   zoom ${Math.round(S.view.k * 100)}%`;
 };
 vp.oncontextmenu = e => {
+  if (e && e.target && e.target.closest && e.target.closest('#excel-compare-stage')) return;
   e.preventDefault();
   const [x, y] = (S.cur || $('#cv').width) ? toImg(e) : [0, 0];
   const h = (S.cur || $('#cv').width) ? igHit(x, y) : null;

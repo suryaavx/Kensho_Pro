@@ -257,7 +257,17 @@
       _swGlCanvas.width = w;
       _swGlCanvas.height = h;
     }
+    if (_swGl && typeof _swGl.isContextLost === 'function' && _swGl.isContextLost()) {
+      _swGl = null; _swProg = null; _swEdgeProg = null; _vboCache.key = '';
+    }
     if (!_swGl) {
+      if (!_swGlCanvas._glLossBound) {
+        _swGlCanvas._glLossBound = true;
+        _swGlCanvas.addEventListener('webglcontextlost', ev => {
+          ev.preventDefault();
+          _swGl = null; _swProg = null; _swEdgeProg = null; _vboCache.key = '';
+        });
+      }
       const attrs = {
         antialias: true,
         alpha: true,
@@ -420,6 +430,7 @@
 
       const bindCached = (name, buf) => {
         const loc = gl.getAttribLocation(prog, name);
+        if (loc < 0) return;
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.enableVertexAttribArray(loc);
         gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
@@ -449,9 +460,11 @@
         : (displayMode === 'wireframe' ? [0.22, 0.74, 0.97] : (isLightBg ? [0.06, 0.09, 0.16] : [0.85, 0.90, 0.96]));
       gl.uniform4f(gl.getUniformLocation(edgeProg, 'uEdgeCol'), ec[0], ec[1], ec[2], 0.95);
       const loc = gl.getAttribLocation(edgeProg, 'aPos');
-      gl.bindBuffer(gl.ARRAY_BUFFER, _vboCache.edgeBuf);
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+      if (loc >= 0) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, _vboCache.edgeBuf);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+      }
       const expLoc = gl.getAttribLocation(edgeProg, 'aExplodeDir');
       if (expLoc >= 0 && _vboCache.edgeExplodeBuf) {
         gl.bindBuffer(gl.ARRAY_BUFFER, _vboCache.edgeExplodeBuf);
@@ -501,6 +514,9 @@
     if (!_diffGlCanvas) _diffGlCanvas = document.createElement('canvas');
     if (_diffGlCanvas.width !== W || _diffGlCanvas.height !== H) {
       _diffGlCanvas.width = W; _diffGlCanvas.height = H;
+    }
+    if (_diffGl && typeof _diffGl.isContextLost === 'function' && _diffGl.isContextLost()) {
+      _diffGl = null; _diffProg = null;
     }
     if (!_diffGl) {
       _diffGl = _diffGlCanvas.getContext('webgl2', { preserveDrawingBuffer: true, powerPreference: 'high-performance' }) ||

@@ -1,5 +1,5 @@
 /**
- * Kensho Pro 1.2.3.2 (Build O1R0A7N5G0E002026A1232) — Automated NSIS Setup Installer Builder (build_setup.js)
+ * Kensho Pro 1.2.3.2 (Build KENSHO-2026R2-1240) — Automated NSIS Setup Installer Builder (build_setup.js)
  * Resolves makensis.exe across system NSIS installs (Program Files, Chocolatey, PATH)
  * and electron-builder cache (injecting nsis-resources plugin paths when needed),
  * with safe try/catch fallback to electron-builder so Windows builds never fail.

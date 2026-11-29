@@ -796,7 +796,7 @@ function drawAnn(c, a, s) {
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
   c.globalAlpha = a.op == null ? 1 : a.op;
   c.strokeStyle = c.fillStyle = a.color || '#000';
-  const lw = a.size || 2;
+  const lw = a.size === 0 ? 0.5 : (a.size || 2);
   c.lineWidth = lw * s;
   applyDash(c, a.dash, lw, s);
 
@@ -1231,7 +1231,7 @@ function bbox(a) {
     const extraW = (pw * 0.44) + 6 + tw + 12;
     return [a.x, a.y, pw / 2 + extraW, ph];
   }
-  if (a.t === 'draw' || a.t === 'poly' || a.t === 'area' || a.t === 'angle' || a.t === 'rad3') { const xs = a.pts.map(p => p[0]), ys = a.pts.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(10, Math.max(...xs) - Math.min(...xs)), Math.max(10, Math.max(...ys) - Math.min(...ys))]; }
+  if (a.t === 'draw' || a.t === 'poly' || a.t === 'area' || a.t === 'angle' || a.t === 'rad3') { const pts = Array.isArray(a.pts) ? a.pts : []; if (!pts.length) return [a.x || 0, a.y || 0, 10, 10]; let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity; for (let i = 0; i < pts.length; i++) { const px = pts[i][0], py = pts[i][1]; if (px < minX) minX = px; if (px > maxX) maxX = px; if (py < minY) minY = py; if (py > maxY) maxY = py; } return [minX, minY, Math.max(10, maxX - minX), Math.max(10, maxY - minY)]; }
   if (a.t === 'text') {
     const [tw, th] = measureTextBox(a);
     if (a.bgBox) return [a.x - 5, a.y - 2.5, tw + 10, th + 5];
@@ -1603,6 +1603,24 @@ function overlay() {
   (E.ann[E.cur] || []).forEach(a => { if (!E.activeLayer || E.activeLayer === 'all' || !a.layer || a.layer === E.activeLayer) drawAnn(c, a, s); });
   (E.meas[E.cur] || []).forEach(a => drawAnn(c, a, s));
   if (E.tmp) drawAnn(c, E.tmp, s);
+  if (E.tool === 'draw' && E.penCur && !E.pan) {
+    const [px, py] = E.penCur;
+    const rawSz = parseFloat($('#eSize') ? $('#eSize').value : '3');
+    const penPx = Number.isFinite(rawSz) ? Math.max(0.5, Math.min(100, rawSz)) : 3;
+    const r = Math.max(2.5, (penPx * 0.5) * s);
+    const penCol = ($('#eColor') && $('#eColor').value) || '#e11d48';
+    c.save();
+    c.strokeStyle = penCol;
+    c.lineWidth = 1.5;
+    c.globalAlpha = 0.85;
+    c.beginPath();
+    c.arc(px * s, py * s, r, 0, Math.PI * 2);
+    c.stroke();
+    c.fillStyle = penCol;
+    c.globalAlpha = 0.16;
+    c.fill();
+    c.restore();
+  }
   if (E.tool === 'eraser' && E.eraserCur) {
     const r = (+$('#eSize').value || 18) * E.d;
     c.save();
@@ -1739,8 +1757,9 @@ function addAnn(a, skipHistory) {
 // ---------- page view ----------
 let _edOvRaf = 0;
 function scheduleOverlay() {
+  if (E._zooming) return;
   if (_edOvRaf) return;
-  _edOvRaf = requestAnimationFrame(() => { _edOvRaf = 0; overlay(); });
+  _edOvRaf = requestAnimationFrame(() => { _edOvRaf = 0; if (!E._zooming) overlay(); });
 }
 
 function downsamplePreservingTrueColor(srcCanvas, dstCanvas) {
@@ -2028,6 +2047,7 @@ function applySmoothZoomStep(newZoom, clientX, clientY, debounceMs = 95) {
   E.fitMode = null;
   E.zoom = nextZoom;
   E._zooming = true;
+  E.penCur = null;
 
   // Immediately hide & cancel stale #ehq vector tile so it never freezes/glitches over #ecv during zoom
   if (typeof cancelEditorHq === 'function') cancelEditorHq();
@@ -3832,8 +3852,10 @@ function syncRibbonFromSelectedAnn(a) {
   if (a.t === 'text' || a.t === 'stamp') {
     syncFontSizeUI(sz);
   } else if ($('#eSize')) {
-    $('#eSize').value = Math.round(sz);
-    syncSizePresetsUI(sz);
+    const clampedSz = Math.max(0, Math.min(100, Math.round(sz)));
+    $('#eSize').value = clampedSz;
+    if ($('#eSizeRange')) $('#eSizeRange').value = clampedSz;
+    syncSizePresetsUI(clampedSz);
   }
   if ($('#eOp')) $('#eOp').value = Math.round((a.op == null ? 1 : a.op) * 100);
   if ($('#eFill')) $('#eFill').checked = !!a.fill;
@@ -3857,7 +3879,9 @@ function setTool(t) {
   if (E.inlineTable) commitInlineTableEditor();
   // Save current tool's size, color, opacity & dash before switching
   if (E.tool && !['text', 'edittext', 'select', 'hand'].includes(E.tool) && $('#eSize')) {
-    saveToolSetting(E.tool, 'size', +$('#eSize').value || TOOLS_SIZE[E.tool] || 2);
+    const rawSzVal = $('#eSize').value;
+    const parsedSz = (rawSzVal !== '' && Number.isFinite(+rawSzVal)) ? +rawSzVal : (TOOLS_SIZE[E.tool] || 2);
+    saveToolSetting(E.tool, 'size', parsedSz);
   }
   if (E.tool && $('#eColor') && E.tool !== 'eraser') saveToolSetting(E.tool, 'color', $('#eColor').value);
   if (E.tool && $('#eOp') && E.tool !== 'eraser') saveToolSetting(E.tool, 'op', +$('#eOp').value || 100);
@@ -3872,6 +3896,8 @@ function setTool(t) {
 
   const savedSize = getToolSetting(t, 'size', TOOLS_SIZE[t] != null ? TOOLS_SIZE[t] : 3);
   if (!['text', 'edittext'].includes(t) && $('#eSize')) $('#eSize').value = savedSize;
+  if (!['text', 'edittext'].includes(t) && $('#eSizeRange')) $('#eSizeRange').value = Math.max(0, Math.min(100, Math.round(savedSize)));
+  syncSizePresetsUI(savedSize);
 
   const savedCol = getToolSetting(t, 'color', TOOLS_DEFAULT_COLOR[t] || null);
   if (savedCol && $('#eColor')) $('#eColor').value = savedCol;
@@ -3884,7 +3910,7 @@ function setTool(t) {
   updateContextualToolDock(t);
 
   E.img = null; E.stamp = null;
-  $('#eov').style.cursor = t === 'select' ? 'default' : t === 'hand' ? 'grab' : (t === 'text' || t === 'edittext') ? 'text' : 'crosshair';
+  $('#eov').style.cursor = t === 'select' ? 'default' : t === 'hand' ? 'grab' : t === 'draw' ? PEN_NIB_CURSOR : (t === 'text' || t === 'edittext') ? 'text' : 'crosshair';
   if (t === 'image') pickImage(); if (t === 'sign') signPad(); if (t === 'stamp') stampPad();
   E.hov = null; setPE(); syncHudBar(); syncEditorToolPill(); overlay();
   if (t === 'text') {
@@ -4153,12 +4179,14 @@ function applyFontSizeValue(val, recordUndo = true) {
 }
 
 function applyEditorSizeValue(val, recordUndo = true) {
-  const v = Math.max(1, Math.min(200, +val || 1));
+  const num = Number(val);
+  const v = Number.isFinite(num) ? Math.max(0, Math.min(100, num)) : 1;
   if (E.tool === 'text' || E.tool === 'edittext' || (E.sel && E.sel.t === 'text') || E.inlineText) {
-    applyFontSizeValue(v, recordUndo);
+    applyFontSizeValue(Math.max(4, v), recordUndo);
     return;
   }
   if ($('#eSize')) $('#eSize').value = v;
+  if ($('#eSizeRange')) $('#eSizeRange').value = Math.round(v);
   syncSizePresetsUI(v);
   saveToolSetting(E.tool, 'size', v);
   if (E.sel) {
@@ -4200,14 +4228,16 @@ if ($('#eFontInc')) {
 }
 if ($('#eStrokeDec')) {
   $('#eStrokeDec').onclick = () => {
-    const cur = +$('#eSize').value || 3;
-    applyEditorSizeValue(Math.max(1, cur - 1), true);
+    const rawV = $('#eSize').value;
+    const cur = (rawV !== '' && Number.isFinite(+rawV)) ? +rawV : 3;
+    applyEditorSizeValue(Math.max(0, cur - 1), true);
   };
 }
 if ($('#eStrokeInc')) {
   $('#eStrokeInc').onclick = () => {
-    const cur = +$('#eSize').value || 3;
-    applyEditorSizeValue(Math.min(120, cur + 1), true);
+    const rawV = $('#eSize').value;
+    const cur = (rawV !== '' && Number.isFinite(+rawV)) ? +rawV : 3;
+    applyEditorSizeValue(Math.min(100, cur + 1), true);
   };
 }
 if ($('#eClearMeasBtn')) {
@@ -4230,6 +4260,19 @@ if ($('#eTextColor')) {
     }
   });
   $('#eTextColor').addEventListener('change', () => { _txtColUndo = false; });
+}
+if ($('#eSizeRange')) {
+  let _szRngUndo = false;
+  $('#eSizeRange').addEventListener('pointerdown', () => { _szRngUndo = false; });
+  $('#eSizeRange').addEventListener('input', e => {
+    const rec = !_szRngUndo;
+    if (rec && E.sel) _szRngUndo = true;
+    applyEditorSizeValue(+e.target.value, rec);
+  });
+  $('#eSizeRange').addEventListener('change', () => { _szRngUndo = false; });
+}
+if ($('#eSize')) {
+  $('#eSize').addEventListener('input', e => applyEditorSizeValue(e.target.value, false));
 }
 document.querySelectorAll('#ePenPresets .rp-sz-pre').forEach(btn => {
   btn.onclick = () => applyEditorSizeValue(+btn.dataset.sz, true);
@@ -4759,16 +4802,25 @@ function cancelInlineTextEditor() {
   st('Cancelled text edit.');
 }
 
+const PEN_NIB_CURSOR = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'><path d='M3 21l2.2-6.6L16.8 2.8a2.1 2.1 0 0 1 3 0l1.4 1.4a2.1 2.1 0 0 1 0 3L9.6 18.8 3 21z' fill='%23ffffff' stroke='%230f172a' stroke-width='1.7' stroke-linejoin='round'/><path d='M14.5 5.1l4.4 4.4' stroke='%23e11d48' stroke-width='1.8' stroke-linecap='round'/><circle cx='3' cy='21' r='1.4' fill='%23e11d48'/></svg>") 2 22, auto`;
 const ov = $('#eov');
 const pt = e => {
   const r = ov.getBoundingClientRect();
   const scaleK = K() || 1;
   return [(e.clientX - r.left) / scaleK, (e.clientY - r.top) / scaleK];
 };
+ov.onpointerleave = () => {
+  if (E.penCur) { E.penCur = null; scheduleOverlay(); }
+};
 ov.onpointerdown = async e => {
   if (e.button === 2) return;
   if (!E.doc) return;
-  const [x, y] = pt(e), col = $('#eColor').value, size = +$('#eSize').value || 2, t = E.tool;
+  if (E._zooming) {
+    E._zooming = false;
+    const lwNow = E.vp ? Math.round(E.vp.width * K()) : 0;
+    if (lwNow > 0 && ov.width > 0) E.d = ov.width / lwNow;
+  }
+  const [x, y] = pt(e), col = $('#eColor').value, _rawSz = parseFloat($('#eSize') ? $('#eSize').value : '3'), size = Number.isFinite(_rawSz) ? Math.max(0, Math.min(100, _rawSz)) : 3, t = E.tool;
   if (t === 'hand' || e.button === 1) {
     const ev = $('#eview');
     E.pan = { sx: e.clientX, sy: e.clientY, sl: ev.scrollLeft, st: ev.scrollTop };
@@ -5040,6 +5092,10 @@ ov.onpointermove = e => {
     E._commentDrag.dy = dy;
     scheduleOverlay();
     return;
+  }
+  if (E.tool === 'draw' && !E._zooming) {
+    E.penCur = [x, y];
+    if (!E.tmp) scheduleOverlay();
   }
   if (E.tool === 'eraser') {
     E.eraserCur = [x, y];

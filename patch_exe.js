@@ -33,7 +33,7 @@ async function loadResEdit() {
   }
   const pkg = require('./package.json');
   const displayVer = pkg.displayVersion || pkg.version || '1.2.3.2';
-  const buildVer = pkg.buildVersion || 'O1R0A7N5G0E002026A1232';
+  const buildVer = pkg.buildVersion || 'KENSHO-2026R2-1240';
   const viList = R.Resource.VersionInfo.fromEntries(res.entries);
   if (viList && viList[0]) {
     const vi = viList[0], lang = vi.lang && vi.lang[0] ? vi.lang[0] : { lang: 1033, codepage: 1200 };

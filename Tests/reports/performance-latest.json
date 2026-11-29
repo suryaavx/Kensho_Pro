@@ -1,0 +1,68 @@
+[
+  {
+    "timestamp": "2026-11-27T04:40:14.198Z",
+    "version": "1.2.3.2",
+    "build": "KENSHO-2026R2-1240",
+    "benchmark": "small_dxf_load_500",
+    "duration_ms": 8.54,
+    "heap_before_mb": 4.64,
+    "heap_after_mb": 5.97,
+    "heap_delta_mb": 1.33,
+    "notes": "entities=500"
+  },
+  {
+    "timestamp": "2026-11-27T04:40:14.237Z",
+    "version": "1.2.3.2",
+    "build": "KENSHO-2026R2-1240",
+    "benchmark": "medium_dxf_load_5000",
+    "duration_ms": 38.2,
+    "heap_before_mb": 5.97,
+    "heap_after_mb": 13.08,
+    "heap_delta_mb": 7.11,
+    "notes": "entities=5000"
+  },
+  {
+    "timestamp": "2026-11-27T04:40:14.356Z",
+    "version": "1.2.3.2",
+    "build": "KENSHO-2026R2-1240",
+    "benchmark": "medium_dxf_compare_1000",
+    "duration_ms": 119.51,
+    "heap_before_mb": 13.08,
+    "heap_after_mb": 24.01,
+    "heap_delta_mb": 10.93,
+    "notes": "diff_added=1000"
+  },
+  {
+    "timestamp": "2026-11-27T04:40:14.373Z",
+    "version": "1.2.3.2",
+    "build": "KENSHO-2026R2-1240",
+    "benchmark": "large_excel_compare_5000rows",
+    "duration_ms": 16.9,
+    "heap_before_mb": 24.02,
+    "heap_after_mb": 16.53,
+    "heap_delta_mb": -7.49,
+    "notes": "changedCells=50"
+  },
+  {
+    "timestamp": "2026-11-27T04:40:14.427Z",
+    "version": "1.2.3.2",
+    "build": "KENSHO-2026R2-1240",
+    "benchmark": "repeated_pixel_diff_10x_256px",
+    "duration_ms": 53.42,
+    "heap_before_mb": 16.53,
+    "heap_after_mb": 16.77,
+    "heap_delta_mb": 0.24,
+    "notes": "runs=10"
+  },
+  {
+    "timestamp": "2026-11-27T04:40:14.443Z",
+    "version": "1.2.3.2",
+    "build": "KENSHO-2026R2-1240",
+    "benchmark": "export_3d_4view_dxf",
+    "duration_ms": 15.98,
+    "heap_before_mb": 16.77,
+    "heap_after_mb": 15.52,
+    "heap_delta_mb": -1.25,
+    "notes": "bytes=58618"
+  }
+]

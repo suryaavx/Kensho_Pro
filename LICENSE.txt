@@ -1,5 +1,5 @@
 KENSHO PRO - END-USER LICENSE AGREEMENT (EULA)
-Version 1.2.3.2 (Build O1R0A7N5G0E002026A1232)  |  Publisher: Kensho Studio  |  Website: textportdocx.in
+Version 1.2.3.2 (Build KENSHO-2026R2-1240)  |  Publisher: Kensho Studio  |  Website: textportdocx.in
 
 PLEASE READ THIS AGREEMENT BEFORE INSTALLING OR USING KENSHO PRO.
 By clicking "I accept the terms of the License Agreement", "I Agree",
@@ -27,7 +27,8 @@ ownership of the Software or its intellectual property to you.
 
 3. PERMITTED USE AND YOUR OUTPUT
  a) You may use the Software to view, compare, annotate, edit, convert and
-    review PDF documents, AutoCAD DXF drawings, PCB Gerber/Excellon/IPC CAM
+    review PDF documents, Excel/CSV spreadsheets (.xlsx/.xlsm/.csv/.tsv),
+    3D STEP/STL/OBJ/SolidWorks models, AutoCAD DXF drawings, and PCB CAM
     layers, schematics and related files.
  b) You may use, share, publish and sell your Output. As between you and the
     Publisher, you retain your rights in your Output. The Software does not

@@ -2698,9 +2698,18 @@ Copyright (c) 2026 Kensho Studio - textportdocx.in. All rights reserved.</pre>
         const sz = a.size || 24;
         anchorRect = imgRectToScreenRect(a.x - sz / 2, a.y - sz, sz, sz);
       } else {
-        const xs = (a.pts || []).map(p => p.x), ys = (a.pts || []).map(p => p.y);
-        const minX = Math.min(...xs), minY = Math.min(...ys);
-        anchorRect = imgRectToScreenRect(minX, minY, Math.max(20, Math.max(...xs) - minX), Math.max(20, Math.max(...ys) - minY));
+        const pts = Array.isArray(a.pts) ? a.pts : [];
+        if (pts.length) {
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          for (let i = 0; i < pts.length; i++) {
+            const px = pts[i].x, py = pts[i].y;
+            if (px < minX) minX = px; if (px > maxX) maxX = px;
+            if (py < minY) minY = py; if (py > maxY) maxY = py;
+          }
+          anchorRect = imgRectToScreenRect(minX, minY, Math.max(20, maxX - minX), Math.max(20, maxY - minY));
+        } else {
+          anchorRect = imgRectToScreenRect(x - 10, y - 10, 20, 20);
+        }
       }
       const title = a.kind === 'pin' ? `Inspection Pin #${a.pinNum || 1}` : a.kind === 'leader' ? 'Leader Callout' : 'Revision Cloud';
       const txt = a.kind === 'cloud' ? (a.revText || '') : (a.note || a.label || '');

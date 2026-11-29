@@ -469,14 +469,10 @@
       const maxY = Math.max(seg.y1, seg.y2) + effTol;
       const covered = [];
 
-      for (let i = 0; i < candSegs.length; i++) {
-        const c = candSegs[i];
-        if (!c || c.type !== 'LINE') continue;
-        if (Math.max(c.x1, c.x2) < minX || Math.min(c.x1, c.x2) > maxX ||
-            Math.max(c.y1, c.y2) < minY || Math.min(c.y1, c.y2) > maxY) continue;
+      const checkLineCand = (c) => {
         const cdx = c.x2 - c.x1, cdy = c.y2 - c.y1;
         const cLen = Math.hypot(cdx, cdy);
-        if (cLen <= 1e-6) continue;
+        if (cLen <= 1e-6) return;
         const dPerp1 = Math.abs((c.x1 - seg.x1) * nx + (c.y1 - seg.y1) * ny);
         const dPerp2 = Math.abs((c.x2 - seg.x1) * nx + (c.y2 - seg.y1) * ny);
         const cross = Math.abs(ux * (cdy / cLen) - uy * (cdx / cLen));
@@ -486,6 +482,55 @@
           const a = Math.max(0, Math.min(t1, t2));
           const b = Math.min(len, Math.max(t1, t2));
           if (b - a > 1e-5) covered.push([a, b]);
+        }
+      };
+
+      if (candSegs.length > 48) {
+        let idx = candSegs._lineXIdx;
+        if (!idx || idx.len !== candSegs.length) {
+          const lineItems = [];
+          for (let i = 0; i < candSegs.length; i++) {
+            const c = candSegs[i];
+            if (c && c.type === 'LINE') {
+              lineItems.push({ c, x0: c.x1 < c.x2 ? c.x1 : c.x2, x1: c.x1 > c.x2 ? c.x1 : c.x2, y0: c.y1 < c.y2 ? c.y1 : c.y2, y1: c.y1 > c.y2 ? c.y1 : c.y2 });
+            }
+          }
+          lineItems.sort((a, b) => a.x0 - b.x0);
+          const m = lineItems.length;
+          const segsArr = new Array(m);
+          const x0A = new Float64Array(m), x1A = new Float64Array(m), pMaxX = new Float64Array(m);
+          const y0A = new Float64Array(m), y1A = new Float64Array(m);
+          let runMax = -Infinity;
+          for (let i = 0; i < m; i++) {
+            const it = lineItems[i];
+            segsArr[i] = it.c;
+            x0A[i] = it.x0; x1A[i] = it.x1;
+            if (it.x1 > runMax) runMax = it.x1;
+            pMaxX[i] = runMax;
+            y0A[i] = it.y0; y1A[i] = it.y1;
+          }
+          idx = { len: candSegs.length, m, segsArr, x0A, x1A, pMaxX, y0A, y1A };
+          Object.defineProperty(candSegs, '_lineXIdx', { value: idx, writable: true, configurable: true, enumerable: false });
+        }
+        // Binary search rightmost index with x0A[k] <= maxX
+        let lo = 0, hi = idx.m - 1, right = -1;
+        while (lo <= hi) {
+          const mid = (lo + hi) >>> 1;
+          if (idx.x0A[mid] <= maxX) { right = mid; lo = mid + 1; }
+          else hi = mid - 1;
+        }
+        for (let k = right; k >= 0; k--) {
+          if (idx.pMaxX[k] < minX) break;
+          if (idx.x1A[k] < minX || idx.y1A[k] < minY || idx.y0A[k] > maxY) continue;
+          checkLineCand(idx.segsArr[k]);
+        }
+      } else {
+        for (let i = 0; i < candSegs.length; i++) {
+          const c = candSegs[i];
+          if (!c || c.type !== 'LINE') continue;
+          if (Math.max(c.x1, c.x2) < minX || Math.min(c.x1, c.x2) > maxX ||
+              Math.max(c.y1, c.y2) < minY || Math.min(c.y1, c.y2) > maxY) continue;
+          checkLineCand(c);
         }
       }
       if (!covered.length) return { diff: [seg], common: [] };

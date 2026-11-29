@@ -660,7 +660,7 @@ window.updateTitle = () => {
   if (dn && dn.textContent !== d) dn.textContent = d;
 };
 setInterval(() => { if (!document.hidden) window.updateTitle(); }, 2000);
-window.openExternal = ({ name, path, b64, slot }) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); if (/\.(kensho|redline)$/i.test(name) && window.UIRibbon && window.UIRibbon.restoreSessionFromText) { setView('compare'); window.UIRibbon.restoreSessionFromText(new TextDecoder().decode(u)); return; } if (/\.(step|stp|sldprt|sldasm|slddrw|stl|obj|kensho3d)$/i.test(name) && window.openSolidWorks3DFile) { window.openSolidWorks3DFile({ name, bytes: u, path }, slot || 'A'); return; } if ((/\.(dxf|dwg)$/i.test(name) || (window.isCAMExt && window.isCAMExt(name))) && window.openExternalCADOrCAM) { window.openExternalCADOrCAM(u, name, path, slot); return; } if (slot) { setView('compare'); compareLoadBytes(slot, u, name, path); return; } setView('edit'); RE.openBytes(u, name, path); };
+window.openExternal = ({ name, path, b64, slot }) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); if (/\.(kensho|redline)$/i.test(name) && window.UIRibbon && window.UIRibbon.restoreSessionFromText) { setView('compare'); window.UIRibbon.restoreSessionFromText(new TextDecoder().decode(u)); return; } if (/\.(step|stp|sldprt|sldasm|slddrw|stl|obj|kensho3d)$/i.test(name) && window.openSolidWorks3DFile) { window.openSolidWorks3DFile({ name, bytes: u, path }, slot || 'A'); return; } if (/\.(xlsx|xlsm|csv|tsv)$/i.test(name)) { setView('compare'); compareLoadBytes(slot || 'A', u, name, path); return; } if ((/\.(dxf|dwg)$/i.test(name) || (window.isCAMExt && window.isCAMExt(name))) && window.openExternalCADOrCAM) { window.openExternalCADOrCAM(u, name, path, slot); return; } if (slot) { setView('compare'); compareLoadBytes(slot, u, name, path); return; } setView('edit'); RE.openBytes(u, name, path); };
 
 // ----- Expanded Keyboard Shortcuts Engine -----
 const KEYS = [
@@ -850,7 +850,7 @@ $('#modal').onclick = e => { if (e.target.id === 'modal') closeAboutModal(); };
 if ($('#about-btn')) $('#about-btn').onclick = () => { $('#modal').hidden = false; };
 if ($('#brand-about')) $('#brand-about').onclick = () => { $('#modal').hidden = false; };
 const APP_CURRENT_VERSION = '1.2.3.2';
-const APP_BUILD_VERSION = 'O1R0A7N5G0E002026A1232';
+const APP_BUILD_VERSION = 'KENSHO-2026R2-1240';
 const UPDATE_MANIFEST_URL = 'https://kensho.textportdocx.in/version.json';
 
 function compareSemver(vRemote, vLocal) {

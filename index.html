@@ -67,7 +67,7 @@
  </label>
  <button id="shortcuts-btn" hidden style="display:none !important;width:0;height:0;padding:0;border:0;overflow:hidden"></button>
  <button id="top-settings-btn" class="ib rp-top-settings-btn" title="Open Workstation Settings Page — Language, Palette Paper, Panels & Layout, Compare & CAD Defaults (Ctrl+,)"><i data-ic="gear"></i><span>Settings</span></button>
- <select id="theme-preset-sel" title="Select Workstation Color Theme (8 Dark &amp; Light Themes)">
+ <select id="theme-preset-sel" hidden style="display:none !important" title="Workstation Color Theme (Configured in Settings)">
   <option value="dark">Obsidian Dark</option>
   <option value="light">Crisp Daylight</option>
   <option value="autocad">AutoCAD Classic</option>
@@ -124,11 +124,11 @@
      </div>
      <div class="rp-ws-slots rp-sample-actions">
       <div class="rp-ws-slot slot-a">
-       <div class="rp-ws-slot-meta"><span class="rp-slot-tag tag-a">REV A · OLD (RED)</span><b>Rev A — Old Reference Drawing (Red)</b><small>Original PDF, DXF, or CAM stack</small></div>
+       <div class="rp-ws-slot-meta"><span class="rp-slot-tag tag-a">REV A · OLD (RED)</span><b>Rev A — Old Reference Drawing (Red)</b><small>Original PDF, DXF, Excel/CSV, or CAM stack</small></div>
        <button type="button" id="rp-cmp-open-a-btn" class="rp-sample-btn rp-btn-hero-primary" title="Open Base file (Rev A)"><i data-ic="openA"></i><span>Open Base (A)</span></button>
       </div>
       <div class="rp-ws-slot slot-b">
-       <div class="rp-ws-slot-meta"><span class="rp-slot-tag tag-b">REV B · NEW (GREEN)</span><b>Rev B — New Target Drawing (Green)</b><small>Modified PDF, DXF, or CAM stack</small></div>
+       <div class="rp-ws-slot-meta"><span class="rp-slot-tag tag-b">REV B · NEW (GREEN)</span><b>Rev B — New Target Drawing (Green)</b><small>Modified PDF, DXF, Excel/CSV, or CAM stack</small></div>
        <button type="button" id="rp-cmp-open-b-btn" class="rp-sample-btn" title="Open Revised file (Rev B)"><i data-ic="openB"></i><span>Open Revised (B)</span></button>
       </div>
      </div>
@@ -491,15 +491,16 @@
      <div class="row rp-style-row" id="eRowSize" style="gap:5px">
       <span id="eSizeLbl" class="rp-style-lbl">Pen (px)</span>
       <button type="button" class="rp-fmt-btn" id="eStrokeDec" title="Decrease Width / Size"><b>−</b></button>
-      <input type="number" id="eSize" value="3" min="1" max="200" title="Active Tool Width / Size (px)">
+      <input type="range" id="eSizeRange" value="3" min="0" max="100" step="1" title="Pen &amp; Stroke Size Slider (0–100 px)" style="width:82px;accent-color:var(--acc,#3b82f6);cursor:pointer">
+      <input type="number" id="eSize" value="3" min="0" max="100" title="Active Pen / Shape Width (0–100 px)">
       <button type="button" class="rp-fmt-btn" id="eStrokeInc" title="Increase Width / Size"><b>+</b></button>
-      <div class="row rp-preset-bar" id="ePenPresets" style="gap:3px" title="Quick Pen &amp; Shape Width Presets">
-       <button type="button" class="rp-fmt-btn rp-sz-pre" data-sz="1" title="1px Fine">1px</button>
-       <button type="button" class="rp-fmt-btn rp-sz-pre" data-sz="2" title="2px Thin">2px</button>
-       <button type="button" class="rp-fmt-btn rp-sz-pre on" data-sz="3" title="3px Standard Pen">3px</button>
-       <button type="button" class="rp-fmt-btn rp-sz-pre" data-sz="5" title="5px Medium">5px</button>
-       <button type="button" class="rp-fmt-btn rp-sz-pre" data-sz="8" title="8px Bold Marker">8px</button>
-       <button type="button" class="rp-fmt-btn rp-sz-pre" data-sz="14" title="14px Highlighter">14px</button>
+      <div class="row rp-preset-bar" id="ePenPresets" style="gap:3px" title="Quick Pen &amp; Shape Width Presets (0–100 px)">
+       <button type="button" class="rp-fmt-btn rp-sz-pre" data-sz="1" title="1px Fine">1</button>
+       <button type="button" class="rp-fmt-btn rp-sz-pre on" data-sz="3" title="3px Standard Pen">3</button>
+       <button type="button" class="rp-fmt-btn rp-sz-pre" data-sz="8" title="8px Medium">8</button>
+       <button type="button" class="rp-fmt-btn rp-sz-pre" data-sz="20" title="20px Bold">20</button>
+       <button type="button" class="rp-fmt-btn rp-sz-pre" data-sz="50" title="50px Marker">50</button>
+       <button type="button" class="rp-fmt-btn rp-sz-pre" data-sz="100" title="100px Max">100</button>
       </div>
       <div class="row rp-preset-bar" id="eEraserOpts" hidden style="gap:3px" title="Eraser Mode &amp; Radius Presets">
        <select id="eEraserMode" style="max-width:105px" title="Choose Whole Markup vs Brush Radius Eraser">
@@ -757,57 +758,52 @@
 <div id="sw-studio-host" class="view" hidden></div>
 
 <div id="modal" hidden>
- <div class="card rp-about-card" role="dialog" aria-labelledby="rp-about-heading">
+ <div class="card rp-about-card rp-about-native" role="dialog" aria-labelledby="rp-about-heading">
   <div class="rp-about-head">
-   <img src="build/logo.png" alt="Kensho Pro Icon" class="rp-about-logo">
+   <img src="build/logo.png" alt="Kensho Pro" class="rp-about-logo">
    <div class="rp-about-title">
     <div class="rp-about-title-row">
      <h2 id="rp-about-heading">Kensho Pro</h2>
-     <span class="rp-about-badge">Version 1.2.3.2 &middot; Build O1R0A7N5G0E002026A1232</span>
-     <span class="rp-about-build">Build 2026.11 &middot; 64-Bit Desktop Workstation</span>
+     <span class="rp-about-badge">Version 1.2.3.2 STABLE</span>
     </div>
-    <p class="rp-about-sub">Engineering Drawing Compare, PDF Markup Studio, AutoCAD DXF &amp; PCB CAM / IPC Inspection Workbench</p>
-    <p class="rp-about-pub"><b>Publisher:</b> Kensho Studio &middot; <a href="https://kensho.textportdocx.in" class="rp-ext-link">textportdocx.in</a> &middot; <b>License:</b> Perpetual Commercial &amp; Personal Use (100% Offline / Zero Telemetry)</p>
+    <div class="rp-about-meta-line">Build <code>KENSHO-2026R2-1240</code> &middot; 64-Bit Offline Desktop Edition</div>
+    <p class="rp-about-pub">Built by <b>Kensho Studio</b> &middot; <a href="https://kensho.textportdocx.in" class="rp-ext-link">textportdocx.in</a> &middot; Free for personal &amp; commercial use</p>
    </div>
   </div>
-  <div class="rp-about-grid" role="table" aria-label="System Architecture and Module Specifications">
+  <div class="rp-about-grid rp-about-list" role="table" aria-label="Included Modules">
    <div class="rp-about-item" role="row">
-    <div class="rp-about-spec-key"><i data-ic="tabCompare"></i><span>A/B Drawing Compare</span></div>
-    <div class="rp-about-spec-val">150&ndash;600 DPI raster &amp; vector diff engine, Sub-pixel Auto-Align (dx/dy), 0.1&deg; rotation skew, 3-Point Fiducial Affine, 4-Corner Homography, Split Curtain, 4x Loupe, LCS Text/BOM Diff, and Batch Folder Compare.</div>
+    <div class="rp-about-spec-key"><span>Compare &amp; Excel</span></div>
+    <div class="rp-about-spec-val">PDF, DXF, Gerber/Drill/IPC CAM, and offline Excel (.xlsx) / CSV Rev A vs Rev B diffing.</div>
    </div>
    <div class="rp-about-item" role="row">
-    <div class="rp-about-spec-key"><i data-ic="pcbCam"></i><span>PCB CAM &amp; IPC DFM</span></div>
-    <div class="rp-about-spec-val">Gerber RS-274X (apertures, macros, %SR step-and-repeat, G36/G37 pours), Excellon NC Drill &amp; G85 slots, IPC-D-356A Netlist Compare, IPC Class 1/2/3 DFM clearance checks, and IPC-2141 / IPC-2152 calculators.</div>
+    <div class="rp-about-spec-key"><span>PDF Studio</span></div>
+    <div class="rp-about-spec-val">Direct text editing, freehand pen, tables, equations, GD&amp;T frames, redaction &amp; multi-file tabs.</div>
    </div>
    <div class="rp-about-item" role="row">
-    <div class="rp-about-spec-key"><i data-ic="cadDxf"></i><span>AutoCAD DXF Studio</span></div>
-    <div class="rp-about-spec-val">Native R12–R2018 ASCII DXF parser, editor &amp; writer supporting LINE, LWPOLYLINE, CIRCLE, ARC, ELLIPSE, SPLINE, HATCH, TEXT/MTEXT, DIMENSION, BLOCK/INSERT, Layer Manager, and Tolerance-Exact Vector Diff.</div>
+    <div class="rp-about-spec-key"><span>CAD / DXF Studio</span></div>
+    <div class="rp-about-spec-val">2D/3D AutoCAD DXF drafting, shapes, thickness/lineweight controls, layers &amp; multi-file tabs.</div>
    </div>
    <div class="rp-about-item" role="row">
-    <div class="rp-about-spec-key"><i data-ic="ruler"></i><span>Metrology &amp; OSNAP</span></div>
-    <div class="rp-about-spec-val">Calibrated IPC English (mil/in) &amp; Metric (mm/&mu;m) scales, 8px Magnetic OSNAP (endpoint, midpoint, center, intersection), Distance, Polyline, Shoelace Area, 3-Pt Angle/Circle, AS9102 FAI, and ASME Y14.5 GD&amp;T.</div>
+    <div class="rp-about-spec-key"><span>SolidWorks 3D</span></div>
+    <div class="rp-about-spec-val">STEP / STL / OBJ viewer, OpenGL GPU explode &amp; sectioning, parametric parts &amp; STEP-to-DXF export.</div>
    </div>
    <div class="rp-about-item" role="row">
-    <div class="rp-about-spec-key"><i data-ic="pdfStudio"></i><span>PDF Markup Studio</span></div>
-    <div class="rp-about-spec-val">Direct in-place PDF text editing, 45+ engineering/global/Indic fonts + custom .TTF/.OTF loader, Editable Tables, Equation Studio, Revision Clouds, Leader Callouts, SHA-256 Stamps, True Redaction &amp; Page Assembly.</div>
+    <div class="rp-about-spec-key"><span>PCB CAM &amp; DFM</span></div>
+    <div class="rp-about-spec-val">RS-274X Gerber, Excellon drill, IPC-D-356 netlists, and IPC Class 1/2/3 clearance checks.</div>
    </div>
    <div class="rp-about-item" role="row">
-    <div class="rp-about-spec-key"><i data-ic="report"></i><span>Audit, Sessions &amp; i18n</span></div>
-    <div class="rp-about-spec-val">Executive Audit PDF reports with QA sign-off blocks, CSV defect &amp; BOM schedules, 1-Click QA Handover (.zip), portable .redline session snapshots, and 46-language interface localization (32 International + 14 Indian).</div>
+    <div class="rp-about-spec-key"><span>Privacy &amp; Runtime</span></div>
+    <div class="rp-about-spec-val">Runs 100% locally on your machine with zero cloud uploads and zero telemetry.</div>
    </div>
-  </div>
-  <div class="rp-about-specs">
-   <div><b>Supported Formats</b><span>PDF (1.4&ndash;2.0) &middot; AutoCAD DXF (R12/R2000/R2018) &middot; Gerber RS-274X (.gbr/.gtl/.gbl/.gko/.gts/.gbs) &middot; Excellon (.drl/.xln/.txt) &middot; IPC-D-356 (.ipc/.net) &middot; Session (.redline)</span></div>
-   <div><b>Runtime Architecture</b><span>PDF.js + PDF-Lib Vector Core &middot; 8-Connected Web Worker Diff &middot; 512&times;512 Tile LRU Arena &middot; 100% Local Air-Gapped Execution</span></div>
   </div>
   <div class="rp-about-footer">
    <div class="rp-about-actions">
-    <button type="button" id="about-guide-btn" class="rp-about-btn" title="Open Complete User Manual &amp; Option Reference (Shift+F1)"><i data-ic="book"></i><span>Quick Guide</span></button>
-    <button type="button" id="about-shortcuts-btn" class="rp-about-btn" hidden style="display:none !important"><i data-ic="keyboard"></i><span>Shortcuts</span></button>
-    <button type="button" id="about-license-btn" class="rp-about-btn" title="View Software License &amp; Offline Privacy Guarantee"><i data-ic="shield"></i><span>License &amp; EULA</span></button>
-    <button type="button" id="about-updates-btn" class="rp-about-btn" title="Check for Kensho Pro updates"><i data-ic="zap"></i><span>Check Updates</span></button>
-    <button type="button" id="about-website-btn" class="rp-about-btn" title="Open https://kensho.textportdocx.in in your browser"><i data-ic="globe"></i><span>Website</span></button>
-    <button type="button" id="about-copy-btn" class="rp-about-btn" title="Copy version and system diagnostics to clipboard"><i data-ic="copy"></i><span id="about-copy-lbl">Copy Diagnostics</span></button>
+    <button type="button" id="about-guide-btn" class="rp-about-btn" title="Open User Guide (Shift+F1)"><span>Guide</span></button>
+    <button type="button" id="about-shortcuts-btn" class="rp-about-btn" hidden style="display:none !important"><span>Shortcuts</span></button>
+    <button type="button" id="about-license-btn" class="rp-about-btn" title="Read End-User License Agreement"><span>License</span></button>
+    <button type="button" id="about-updates-btn" class="rp-about-btn" title="Check for updates"><span>Updates</span></button>
+    <button type="button" id="about-website-btn" class="rp-about-btn" title="Visit textportdocx.in"><span>Website</span></button>
+    <button type="button" id="about-copy-btn" class="rp-about-btn" title="Copy build and system info"><span id="about-copy-lbl">Copy Info</span></button>
    </div>
    <button type="button" id="close" class="rp-about-close">Close</button>
   </div>
@@ -844,5 +840,5 @@
 <div id="printarea"></div>
 <script src="icons.js"></script><script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script><script src="lib/pdf-lib.min.js"></script><script src="pre.js"></script><script src="gpu_engine.js"></script>
-<script src="thinking_orbs.js"></script><script src="dxf_compare_core.js"></script><script src="dxf_engine.js"></script><script src="cam_engine.js"></script><script src="measure_engine.js"></script><script src="worker_engine.js"></script><script src="ui_i18n_catalog.js"></script><script src="ui_ribbon.js"></script><script src="dxf_studio_tools.js"></script><script src="dxf_studio.js"></script><script src="cad3d_engine.js"></script><script src="cad_kernel.js"></script><script src="solidworks_studio.js"></script><script src="compare_memory_guard.js"></script><script src="app.js"></script><script src="editor.js"></script><script src="menu.js"></script><script src="extras.js"></script><script src="pro.js"></script><script src="ui_workstation_polish.js"></script>
+<script src="thinking_orbs.js"></script><script src="dxf_compare_core.js"></script><script src="dxf_engine.js"></script><script src="cam_engine.js"></script><script src="measure_engine.js"></script><script src="worker_engine.js"></script><script src="ui_i18n_catalog.js"></script><script src="ui_ribbon.js"></script><script src="dxf_studio_tools.js"></script><script src="dxf_studio.js"></script><script src="cad3d_engine.js"></script><script src="cad_kernel.js"></script><script src="solidworks_studio.js"></script><script src="compare_memory_guard.js"></script><script src="excel_compare.js"></script><script src="app.js"></script><script src="editor.js"></script><script src="menu.js"></script><script src="extras.js"></script><script src="pro.js"></script><script src="ui_workstation_polish.js"></script>
 </body></html>

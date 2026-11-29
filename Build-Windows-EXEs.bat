@@ -16,17 +16,15 @@ if %errorlevel% neq 0 (
   exit /b 1
 )
 
-echo [1/5] Installing dependencies...
-call npm install --no-audit --no-fund
-if %errorlevel% neq 0 (
-  if exist package-lock.json (
-    echo [WARN] npm install failed with existing lockfile; removing stale package-lock.json and retrying...
-    del /f /q package-lock.json
-    call npm install --no-audit --no-fund
-  )
+echo [1/5] Installing locked dependencies deterministically (npm ci)...
+if not exist package-lock.json (
+  echo [ERROR] package-lock.json is missing. Refusing to build with unlocked dependencies.
+  pause
+  exit /b 1
 )
+call npm ci --no-audit --no-fund
 if %errorlevel% neq 0 (
-  echo [ERROR] npm install failed.
+  echo [ERROR] npm ci failed. Fix package-lock.json instead of deleting it.
   pause
   exit /b 1
 )

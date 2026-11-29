@@ -790,6 +790,13 @@
 
     jumpTo(idx) {
       if (idx < 0 || idx >= this.defects.length) return;
+      if (typeof window !== 'undefined' && window.ExcelCompare && window.ExcelCompare.isActive && window.ExcelCompare.isActive()) {
+        this.currentIndex = idx;
+        this.touchedIndex = idx;
+        this.renderChecklist();
+        window.ExcelCompare.focusDeviation(idx);
+        return;
+      }
       this.currentIndex = idx;
       this.touchedIndex = idx;
       const d = this.defects[idx];
@@ -1544,7 +1551,7 @@
     const sessionData = {
       app: 'Kensho Pro',
       version: '1.2.3.2',
-      buildVersion: 'O1R0A7N5G0E002026A1232',
+      buildVersion: 'KENSHO-2026R2-1240',
       timestamp: new Date().toISOString(),
       files: {
         A: S.names ? S.names.A : 'A.pdf',
@@ -6860,7 +6867,10 @@
    */
   const KEYBOARD_SHORTCUTS_SPEC = {
     navigationAndDiff: [
+      { id: 'app_cmd_palette', scope: 'all', defaultKey: 'ctrl+k', keys: ['Ctrl+K'], desc: 'Open Global Command Palette (All Tools & Studios)', run: () => window.KenshoUI && window.KenshoUI.openCommandPalette && window.KenshoUI.openCommandPalette('') },
       { id: 'app_world_view', scope: 'all', defaultKey: 'alt+w', keys: ['Alt+W'], desc: 'Toggle World View Radar Overview (View Menu & Ribbon)', run: () => window.toggleWorldView && window.toggleWorldView() },
+      { id: 'dxf_triangle_tool', scope: 'dxf', defaultKey: 'alt+t', keys: ['Alt+T'], desc: 'DXF Studio: Triangle Tool (Easy Width & Height)', run: () => window.DXFStudio && window.DXFStudio.setActiveTool && window.DXFStudio.setActiveTool('triangle') },
+      { id: 'sw_export_dxf', scope: 'solidworks', defaultKey: 'alt+shift+d', keys: ['Alt+Shift+D'], desc: 'SolidWorks 3D: Export STEP / Part as AutoCAD DXF', run: () => window.SolidWorksStudio && window.SolidWorksStudio.exportSTEPToDXFDialog && window.SolidWorksStudio.exportSTEPToDXFDialog() },
       { id: 'tool_done', scope: 'all', defaultKey: 'alt+enter', secondaryKeys: ['enter'], keys: ['Alt+Enter'], desc: 'Done — Save Current Drawn Part & Start Next', run: () => { if (document.body.dataset.view === 'dxf' && window.dxfToolDone) window.dxfToolDone(false); else if (document.body.dataset.view === 'edit' && window.edToolDone) window.edToolDone(); else if (window.rpToolDone) window.rpToolDone(); } },
       { id: 'tool_rewind', scope: 'all', defaultKey: 'alt+backspace', secondaryKeys: ['backspace'], keys: ['Alt+Backspace'], desc: 'Rewind — Step Back Point or Restore Canceled Part', run: () => { if (document.body.dataset.view === 'dxf' && window.dxfToolRewind) window.dxfToolRewind(); else if (document.body.dataset.view === 'edit' && window.edToolRewind) window.edToolRewind(); else if (window.rpToolRewind) window.rpToolRewind(); } },
       { id: 'tool_cancel', scope: 'all', defaultKey: 'alt+escape', keys: ['Alt+Esc'], desc: 'Cancel — Delete Unsaved Part or Exit Active Tool', run: () => { if (document.body.dataset.view === 'dxf' && window.dxfToolCancel) window.dxfToolCancel(); else if (document.body.dataset.view === 'edit' && window.edToolCancel) window.edToolCancel(); else if (window.rpToolCancel) window.rpToolCancel(); } },
@@ -7342,7 +7352,7 @@
           </div>
         </div>
         <div class="rp-hud-footer">
-          <span>Kensho Pro 1.2.3.2 (Build O1R0A7N5G0E002026A1232) &middot; Page Nav: <b>Left / Right</b> or <b>PgUp / PgDn</b> &middot; Defect Nav: <b>P / N</b></span>
+          <span>Kensho Pro 1.2.3.2 (Build KENSHO-2026R2-1240) &middot; Page Nav: <b>Left / Right</b> or <b>PgUp / PgDn</b> &middot; Defect Nav: <b>P / N</b></span>
           <span>Press <b>Esc</b> or click <b>Close</b> to dismiss</span>
         </div>
       </div>
@@ -11628,6 +11638,22 @@
             <div class="rp-set-card" style="margin-top:14px">
               <div class="rp-set-row">
                 <div class="rp-set-lbl">
+                  <b>Workstation Color Theme</b>
+                  <span>Select any of the 8 built-in dark and light desktop themes (moved here from top bar)</span>
+                </div>
+                <select id="set-page-theme-preset" class="rp-set-select">
+                  <option value="dark" ${(document.documentElement.dataset.theme || 'dark') === 'dark' ? 'selected' : ''}>Obsidian Dark</option>
+                  <option value="light" ${document.documentElement.dataset.theme === 'light' ? 'selected' : ''}>Crisp Daylight</option>
+                  <option value="autocad" ${document.documentElement.dataset.theme === 'autocad' ? 'selected' : ''}>AutoCAD Classic</option>
+                  <option value="solidworks" ${document.documentElement.dataset.theme === 'solidworks' ? 'selected' : ''}>SolidWorks Blue</option>
+                  <option value="blueprint" ${document.documentElement.dataset.theme === 'blueprint' ? 'selected' : ''}>Blueprint Navy</option>
+                  <option value="nord" ${document.documentElement.dataset.theme === 'nord' ? 'selected' : ''}>Nordic Frost</option>
+                  <option value="amber" ${document.documentElement.dataset.theme === 'amber' ? 'selected' : ''}>PCB Amber Lab</option>
+                  <option value="emerald" ${document.documentElement.dataset.theme === 'emerald' ? 'selected' : ''}>Soldermask Emerald</option>
+                </select>
+              </div>
+              <div class="rp-set-row">
+                <div class="rp-set-lbl">
                   <b>Viewport Canvas Substrate Background</b>
                   <span>Background color behind drawings in Compare &amp; CAM viewport</span>
                 </div>
@@ -12000,6 +12026,15 @@
         };
       });
 
+      const themePresetSel = contentHost.querySelector('#set-page-theme-preset');
+      if (themePresetSel) {
+        themePresetSel.onchange = e => {
+          const val = e.target.value;
+          if (typeof window.setTheme === 'function') window.setTheme(val);
+          const hiddenSel = document.getElementById('theme-preset-sel');
+          if (hiddenSel) hiddenSel.value = val;
+        };
+      }
       const bgSel = contentHost.querySelector('#set-page-canvas-bg');
       if (bgSel) {
         bgSel.onchange = e => {

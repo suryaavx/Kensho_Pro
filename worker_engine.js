@@ -898,22 +898,32 @@
 
       for (let y = 0, p = 0, i = 0; y < H; y++) {
         for (let x = 0; x < W; x++, p++, i += 4) {
-          const lumA = (dA[i] * 77 + dA[i + 1] * 150 + dA[i + 2] * 29) >> 8;
-          const lumB = (dB[i] * 77 + dB[i + 1] * 150 + dB[i + 2] * 29) >> 8;
-          const ra = dA[i], ga = dA[i + 1], ba = dA[i + 2], aa = dA[i + 3];
-          const rb = dB[i], gb = dB[i + 1], bb = dB[i + 2], ab = dB[i + 3];
+          const ra = dA[i], ga = dA[i + 1], ba = dA[i + 2];
+          const rb = dB[i], gb = dB[i + 1], bb = dB[i + 2];
+          // Fast-path for identical background pixels (avoids luminance/diff math on >90% of drawing area)
+          if (ra === rb && ga === gb && ba === bb) {
+            if (ra === bgR && ga === bgG && ba === bgB) continue;
+            const distBg = (ra > bgR ? ra - bgR : bgR - ra) + (ga > bgG ? ga - bgG : bgG - ga) + (ba > bgB ? ba - bgB : bgB - ba);
+            if (distBg > 24 && (dA[i + 3] > 30 || dB[i + 3] > 30)) {
+              cls[p] = 3;
+              countCommon++;
+            }
+            continue;
+          }
+          const aa = dA[i + 3], ab = dB[i + 3];
           const dr = ra - rb, dg = ga - gb, db = ba - bb;
-          const lumDiff = lumA >= lumB ? (lumA - lumB) : (lumB - lumA);
-
-          if (Math.abs(dr) <= tol && Math.abs(dg) <= tol && Math.abs(db) <= tol) {
-            const distBgA = Math.abs(ra - bgR) + Math.abs(ga - bgG) + Math.abs(ba - bgB);
-            const distBgB = Math.abs(rb - bgR) + Math.abs(gb - bgG) + Math.abs(bb - bgB);
+          if ((dr >= -tol && dr <= tol) && (dg >= -tol && dg <= tol) && (db >= -tol && db <= tol)) {
+            const distBgA = (ra > bgR ? ra - bgR : bgR - ra) + (ga > bgG ? ga - bgG : bgG - ga) + (ba > bgB ? ba - bgB : bgB - ba);
+            const distBgB = (rb > bgR ? rb - bgR : bgR - rb) + (gb > bgG ? gb - bgG : bgG - gb) + (bb > bgB ? bb - bgB : bgB - bb);
             if ((aa > 30 && distBgA > 24) || (ab > 30 && distBgB > 24)) {
               cls[p] = 3;
               countCommon++;
             }
             continue;
           }
+          const lumA = (dA[i] * 77 + dA[i + 1] * 150 + dA[i + 2] * 29) >> 8;
+          const lumB = (dB[i] * 77 + dB[i + 1] * 150 + dB[i + 2] * 29) >> 8;
+          const lumDiff = lumA >= lumB ? (lumA - lumB) : (lumB - lumA);
 
           if (hasIgn) {
             let inIgn = false;

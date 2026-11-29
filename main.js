@@ -167,7 +167,7 @@ function handleArgs(argv, baseDir) {
 
   const files = args.slice(1)
     .map(a => sanitizeFilePath(a, baseDir))
-    .filter(a => a && /\.(pdf|dxf|dwg|step|stp|sldprt|sldasm|slddrw|stl|obj|kensho3d|gbr|ger|art|pho|top|bot|gtl|gbl|gbs|gts|gto|gbo|gtp|gbp|gko|gpb|gpt|gm\d+|gd\d+|gg\d+|g\d+|gp\d+|l\d+|ly\d+|cmp|sol|stc|sts|plc|pls|crc|crs|drl|xln|ncd|drd|exc|tap|rou|ipc|d356|net|zip|kensho|redline|png|jpe?g|webp|bmp)$/i.test(a) && fs.existsSync(a));
+    .filter(a => a && /\.(pdf|dxf|dwg|step|stp|sldprt|sldasm|slddrw|stl|obj|kensho3d|gbr|ger|art|pho|top|bot|gtl|gbl|gbs|gts|gto|gbo|gtp|gbp|gko|gpb|gpt|gm\d+|gd\d+|gg\d+|g\d+|gp\d+|l\d+|ly\d+|cmp|sol|stc|sts|plc|pls|crc|crs|drl|xln|ncd|drd|exc|tap|rou|ipc|d356|net|xlsx|xlsm|csv|tsv|zip|kensho|redline|png|jpe?g|webp|bmp)$/i.test(a) && fs.existsSync(a));
   if (!files.length) return;
   if (wantsCompare && !wantsEdit) {
     files.forEach(f => { sendOpen(f, cmpN % 2 ? 'B' : 'A'); cmpN++; clearTimeout(cmpT); cmpT = setTimeout(() => cmpN = 0, 5000); });
@@ -219,7 +219,7 @@ function create() {
   Menu.setApplicationMenu(editMenu);
   let splashWin = null;
   let allowSplashClose = false;
-  const MANDATORY_SPLASH_MS = TESTING ? 0 : 15000;
+  const MANDATORY_SPLASH_MS = TESTING ? 0 : 7000;
   const splashShownAt = Date.now();
   if (!TESTING) {
     splashWin = new BrowserWindow({
@@ -380,7 +380,7 @@ app.on('window-all-closed', () => {
 
 // ---- MODULE 2: Centralized IPC Sender Authorization & Filesystem Access Control ----
 const MAX_IPC_FILE_BYTES = 250 * 1024 * 1024; // 250 MB safety cap
-const ALLOWED_ENG_EXT_RE = /\.(pdf|dxf|dwg|step|stp|sldprt|sldasm|slddrw|stl|obj|kensho3d|redline|gbr|ger|art|pho|top|bot|gtl|gbl|gbs|gts|gto|gbo|gtp|gbp|gko|gpb|gpt|gm\d+|gd\d+|gg\d+|g\d+|gp\d+|l\d+|ly\d+|cmp|sol|stc|sts|plc|pls|crc|crs|drl|xln|ncd|drd|exc|tap|rou|ipc|d356|net|txt|zip|png|jpe?g|bmp|gif|webp|svg|csv|json|html)$/i;
+const ALLOWED_ENG_EXT_RE = /\.(pdf|dxf|dwg|step|stp|sldprt|sldasm|slddrw|stl|obj|kensho3d|redline|gbr|ger|art|pho|top|bot|gtl|gbl|gbs|gts|gto|gbo|gtp|gbp|gko|gpb|gpt|gm\d+|gd\d+|gg\d+|g\d+|gp\d+|l\d+|ly\d+|cmp|sol|stc|sts|plc|pls|crc|crs|drl|xln|ncd|drd|exc|tap|rou|ipc|d356|net|txt|zip|png|jpe?g|bmp|gif|webp|svg|csv|tsv|xlsx|xlsm|json|html)$/i;
 const BLOCKED_SYSTEM_PATH_RE = process.platform === 'win32'
   ? /^([a-z]:\\(windows|program files|program files \(x86\)|programdata\\microsoft)|.*\\(\.ssh|\.gnupg|\.aws)(\\|$))/i
   : /^(\/(etc|proc|sys|dev|boot|root|sbin|usr\/sbin)(\/|$)|.*\/(\.ssh|\.gnupg|\.aws)(\/|$))/i;
@@ -851,7 +851,7 @@ ipcMain.handle('check-update', async (e, manifestUrl) => {
   return new Promise(resolve => {
     try {
       const httpsMod = require('https');
-      const appVer = '1.2.3.2+O1R0A7N5G0E002026A1232';
+      const appVer = '1.2.3.2+KENSHO-2026R2-1240';
       const req = httpsMod.get(targetUrl + (targetUrl.includes('?') ? '&' : '?') + '_t=' + Date.now(), {
         timeout: 5500,
         headers: { 'User-Agent': 'KenshoPro-Updater/' + appVer, 'Accept': 'application/json' }
