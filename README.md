@@ -8,8 +8,6 @@ Compare **Rev A** and **Rev B** of any **PDF, AutoCAD DXF, Excel/CSV BOM, 3D STE
   &nbsp;&nbsp;&middot;&nbsp;&nbsp;
   <a href="../../releases/latest"><strong>⬇️ Download for Windows (.exe — Portable &amp; Setup)</strong></a>
   &nbsp;&nbsp;&middot;&nbsp;&nbsp;
-  <a href="LICENSE"><strong>📄 MIT License (Free for Commercial Use)</strong></a>
-</p>
 
 <p align="center">
   <img src="docs/media/kensho-pro-demo.gif" alt="Kensho Pro 10-second walkthrough — Compare, Excel Split View, AutoCAD DXF & SolidWorks 3D" width="100%" />
