@@ -1,17 +1,58 @@
-# Kensho Pro 1.2.3.2— Enterprise-Grade Engineering Review & Compare Studio
+# Kensho Pro — Free Offline Engineering Compare & CAD/CAM Studio
 
-**Publisher / Developer:** Kensho Studio · [textportdocx.in](https://textportdocx.in)  
-**Version:** 1.2.3.2  
-**License:** 100% Free for both commercial and personal engineering use.  
-**Privacy & Security:** 100% Offline. Zero telemetry, zero network calls, zero external API dependencies. All PDF, CAD, and CAM operations run completely client-side in pure JavaScript and Web Workers.
+**Free for commercial & personal use. 100% offline. Zero telemetry.**
+Compare **Rev A** and **Rev B** of any **PDF, AutoCAD DXF, Excel/CSV BOM, 3D STEP/STL, or PCB Gerber/Drill** file and see every change instantly—without cloud uploads or subscriptions.
 
----
+<p align="center">
+  <a href="https://kensho.textportdocx.in"><strong>🚀 Try it in your browser (kensho.textportdocx.in)</strong></a>
+  &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="../../releases/latest"><strong>⬇️ Download for Windows (.exe — Portable &amp; Setup)</strong></a>
+  &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="LICENSE"><strong>📄 MIT License (Free for Commercial Use)</strong></a>
+</p>
+
+<p align="center">
+  <img src="docs/media/kensho-pro-demo.gif" alt="Kensho Pro 10-second walkthrough — Compare, Excel Split View, AutoCAD DXF & SolidWorks 3D" width="100%" />
+</p>
 
 ## Overview
 
-Kensho Pro 1.0 transforms the application from a standard drawing diff tool into a complete, lightweight, Swiss Army Knife engineering review workbench (industrial PDF markup and PCB CAM engineering workbench, completely free and offline).
+Load Rev A and Rev B of a drawing, schematic, BOM spreadsheet, or PCB layer stack to highlight exact pixel, vector, cell, and 3D geometry differences—and edit or mark up PDFs, DXFs, and 3D parts completely offline.
 
----
+- **Drawing & PDF Compare:** Sub-pixel alignment, split curtain, jump-to-defect checklist, and executive audit PDF export.
+- **AutoCAD DXF Studio:** Native vector comparison, layer management, measurement, and direct R12/R2000 DXF editing.
+- **PCB CAM Workbench:** Gerber RS-274X, Excellon NC Drill, IPC-D-356 netlist diff, and IPC Class 1/2/3 DFM checks.
+- **3D CAD / SolidWorks Studio:** Hardware WebGL GPU viewer for STEP/STL/OBJ with Explode, Section Plane, 3D Measure, and STEP → DXF export.
+- **Offline Excel / CSV Compare:** Cell-by-cell Rev A vs Rev B diff with original cell colors preserved, synchronized Split View, and 3-sheet color-coded `.xlsx` export.
+
+| Compare Workbench | Excel Rev A / Rev B Split View |
+| --- | --- |
+| ![Compare Workbench](docs/media/kensho-pro-compare.png) | ![Excel Compare Split View](docs/media/kensho-pro-excel.png) |
+| **AutoCAD DXF Studio** | **SolidWorks 3D Studio (WebGL GPU)** |
+| ![AutoCAD DXF Studio](docs/media/kensho-pro-dxf.png) | ![SolidWorks 3D Studio](docs/media/kensho-pro-3d.png) |
+
+## Quick Start & Build from Source
+
+- **Live Web App:** [https://kensho.textportdocx.in](https://kensho.textportdocx.in) (nothing to install)
+- **Windows Prebuilt Releases:** Download `KenshoPro-Portable-1.2.3.2.exe` (no install) or `KenshoPro-Setup-1.2.3.2.exe` (NSIS installer) from [Releases](../../releases/latest).
+- **Current Build:** `v1.2.3.2 STABLE` (`Build KENSHO-2026R2-1240`) &middot; See [`AGENTS.md`](AGENTS.md), [`docs/EVIDENCE_PACK.md`](docs/EVIDENCE_PACK.md), and [`Tests/reports/quality-report.md`](Tests/reports/quality-report.md).
+
+```bash
+# Install locked dependencies deterministically
+npm ci --no-audit --no-fund
+
+# Run all offline quality gates (144 legacy + 37 modular node:test + 45-file package audit)
+npm run test:quality
+
+# Run performance & memory benchmarks (writes Tests/reports/performance-baseline.csv)
+npm run test:perf && npm run report:quality
+
+# Capture fresh 1280x720 README screenshots & 10s demo clip locally
+npm run capture:media
+
+# Launch desktop app from source
+npm start
+```
 
 ## What's New in Version 1.2.3.2
 

@@ -11566,3 +11566,398 @@ body[data-theme-preset="amber"] #top #modes button.on {
   box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.55) !important;
   background-image: linear-gradient(rgba(16, 185, 129, 0.16), rgba(16, 185, 129, 0.16)) !important;
 }
+
+/* === KENSHO PRO WORKSTATION UI OVERHAUL (PHASES 1-3) === */
+/* Phase 1: Neutral Charcoal Surface System, Single Restrained Accent & Native Controls */
+:root,
+:root[data-theme="dark"] {
+  --bg: #141619 !important;
+  --panel: #1b1e23 !important;
+  --panel2: #171a1f !important;
+  --line: #282d36 !important;
+  --line2: #353c48 !important;
+  --ink: #e2e8f0 !important;
+  --mute: #8e98a8 !important;
+  --mute2: #646e7d !important;
+  --btn: #22262e !important;
+  --btnh: #2b313c !important;
+  --vp: #0e1013 !important;
+  --sel: rgba(59, 130, 246, 0.16) !important;
+  --hov: rgba(255, 255, 255, 0.05) !important;
+  --acc: #3b82f6 !important;
+  --accent: #3b82f6 !important;
+  --acc-bright: #60a5fa !important;
+}
+:root[data-theme="amber"] {
+  --bg: #161618 !important;
+  --panel: #1d1d20 !important;
+  --panel2: #19191c !important;
+  --line: #2b2c31 !important;
+  --line2: #393b42 !important;
+  --vp: #101012 !important;
+  --btn: #242529 !important;
+  --btnh: #2f3036 !important;
+  --acc: #d97706 !important;
+  --accent: #d97706 !important;
+}
+
+/* Crisp 3-4px desktop CAD geometry & custom theme-matched native controls */
+button, select, input[type=number], input[type=text], input[type=search], input:not([type]) {
+  border-radius: 4px;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--acc) !important;
+  width: 13px;
+  height: 13px;
+  cursor: pointer;
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  accent-color: var(--acc) !important;
+  height: 18px;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line2);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-top: -4px;
+  border-radius: 2px;
+  background: var(--ink);
+  border: 1px solid var(--acc);
+  box-shadow: none;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  background: var(--acc);
+}
+
+/* Flat top bar & disciplined mode switcher (no loud solid amber/orange blocks) */
+#top {
+  background: var(--panel) !important;
+  border-bottom: 1px solid var(--line) !important;
+  min-height: 34px !important;
+  padding: 2px 10px !important;
+}
+#modes {
+  background: var(--panel2) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 4px !important;
+  padding: 2px !important;
+  gap: 2px !important;
+}
+#modes button {
+  border-radius: 3px !important;
+  padding: 3px 10px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--mute) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+#modes button:hover {
+  color: var(--ink) !important;
+  background: var(--hov) !important;
+}
+#modes button.on,
+:root[data-theme="amber"] #top #modes button.on,
+body[data-theme-preset="amber"] #top #modes button.on {
+  background: var(--btn) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line2) !important;
+  box-shadow: inset 0 -2px 0 var(--acc) !important;
+  font-weight: 600 !important;
+}
+
+/* Flat borderless ghost ribbon tabs & toolbar buttons */
+.rp-ribbon-tabs,
+#cmp-ribbon-tabs,
+#edit-ribbon-tabs,
+#dxf-studio-tabs,
+#sw-studio-tabs {
+  background: var(--panel2) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+.rp-tab-btn {
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--mute) !important;
+  font-weight: 500 !important;
+}
+.rp-tab-btn:hover {
+  color: var(--ink) !important;
+  background: var(--hov) !important;
+}
+.rp-tab-btn.active {
+  color: var(--ink) !important;
+  background: var(--panel) !important;
+  border-bottom: 2px solid var(--acc) !important;
+  font-weight: 600 !important;
+}
+.ribbon .tb,
+.rp-ribbon-panel .tb,
+.sw-ribbon .tb {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 3px !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+.ribbon .tb:hover,
+.rp-ribbon-panel .tb:hover,
+.sw-ribbon .tb:hover {
+  background: var(--btnh) !important;
+  border-color: var(--line) !important;
+}
+.ribbon .tb.on,
+.rp-ribbon-panel .tb.on,
+.sw-ribbon .tb.on {
+  background: var(--sel) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--acc) !important;
+  box-shadow: none !important;
+}
+
+/* Phase 2: Minimal Native CAD Start Panel (no SaaS nested cards / neon pill clutter) */
+#empty .rp-ws-start,
+#eempty .rp-ws-start {
+  background: var(--panel) !important;
+  border: 1px solid var(--line2) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  padding: 20px 22px !important;
+  max-width: 680px !important;
+  width: min(680px, calc(100% - 28px)) !important;
+  text-align: left !important;
+}
+#empty .rp-ws-head {
+  border-bottom: 1px solid var(--line) !important;
+  padding-bottom: 12px !important;
+  margin-bottom: 14px !important;
+  align-items: flex-end !important;
+}
+#empty .rp-launchpad-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 0 !important;
+  margin: 0 0 4px 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  color: var(--mute) !important;
+}
+#empty .rp-launchpad-title {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+  letter-spacing: -0.01em !important;
+}
+#empty .rp-ws-formats {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  font-family: Consolas, "JetBrains Mono", monospace !important;
+  font-size: 10.5px !important;
+  color: var(--mute2) !important;
+}
+#empty .rp-ws-slots {
+  gap: 10px !important;
+  margin-bottom: 14px !important;
+}
+#empty .rp-ws-slot {
+  background: var(--panel2) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 4px !important;
+  padding: 12px !important;
+}
+#empty .rp-ws-slot.slot-a {
+  border-left: 3px solid #ef4444 !important;
+}
+#empty .rp-ws-slot.slot-b {
+  border-left: 3px solid #10b981 !important;
+}
+#empty .rp-slot-tag {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+}
+#empty .rp-slot-tag.tag-a { color: #f87171 !important; }
+#empty .rp-slot-tag.tag-b { color: #34d399 !important; }
+#empty .rp-sample-btn,
+#empty .rp-btn-hero-primary {
+  border-radius: 4px !important;
+  height: 30px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+#empty .rp-btn-hero-primary {
+  background: var(--acc) !important;
+  border: 1px solid var(--acc) !important;
+  color: #ffffff !important;
+}
+#empty .rp-btn-hero-primary:hover {
+  filter: brightness(1.08);
+}
+#empty .rp-primary-launch-cards {
+  display: none !important;
+}
+#empty .rp-ws-section-lbl {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  color: var(--mute2) !important;
+  margin: 12px 0 6px 0 !important;
+}
+#empty .rp-launchpad-grid {
+  gap: 6px !important;
+}
+#empty .rp-launch-card {
+  background: transparent !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 4px !important;
+  padding: 8px 10px !important;
+}
+#empty .rp-launch-card:hover {
+  background: var(--btnh) !important;
+  border-color: var(--line2) !important;
+}
+#empty .rp-ws-kbd {
+  background: var(--panel2) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 3px !important;
+  font-size: 10px !important;
+  color: var(--mute) !important;
+  padding: 1px 5px !important;
+}
+
+/* Phase 2: Right Sidebar De-Clutter (compact flat controls, segmented filter bar, quiet empty state) */
+aside .kdock-zone-hdr,
+aside .rp-dock-drag-hdr {
+  display: none !important;
+}
+aside .navrow {
+  padding: 4px 6px !important;
+  gap: 3px !important;
+  background: var(--panel2) !important;
+}
+aside .navrow .sm,
+#defect-checklist-pane .rp-btn-sm {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 3px !important;
+  color: var(--ink) !important;
+  padding: 3px 6px !important;
+  font-size: 11.5px !important;
+}
+aside .navrow .sm:hover,
+#defect-checklist-pane .rp-btn-sm:hover {
+  background: var(--btnh) !important;
+  border-color: var(--line) !important;
+}
+#defect-checklist-pane .rp-checklist-header {
+  padding: 5px 8px !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+#defect-checklist-pane .rp-checklist-header h4 {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--mute) !important;
+  letter-spacing: 0.06em !important;
+}
+.kdock-sev-row,
+#defect-checklist-pane .rp-sev-pills,
+#defect-checklist-pane .rp-triage-bar {
+  display: flex !important;
+  gap: 2px !important;
+  padding: 2px !important;
+  background: var(--bg) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 4px !important;
+}
+.kdock-sev-pill,
+#defect-checklist-pane .rp-sev-pills button,
+#defect-checklist-pane .rp-triage-bar button {
+  border: 0 !important;
+  border-radius: 3px !important;
+  background: transparent !important;
+  color: var(--mute) !important;
+  font-size: 11px !important;
+  padding: 3px 6px !important;
+  box-shadow: none !important;
+}
+.kdock-sev-pill:hover {
+  color: var(--ink) !important;
+  background: var(--hov) !important;
+}
+.kdock-sev-pill.active,
+.kdock-sev-pill.on,
+#defect-checklist-pane .rp-sev-pills button.active,
+#defect-checklist-pane .rp-triage-bar button.active {
+  background: var(--btn) !important;
+  color: var(--ink) !important;
+  box-shadow: inset 0 -2px 0 var(--acc) !important;
+  font-weight: 600 !important;
+}
+#rp-selected-diff-note-card.is-idle,
+.rp-selected-diff-note-card.is-idle {
+  display: none !important;
+}
+
+/* Phase 3: Ribbon Spacing, Zero-Clipping Dropdowns & Subtle 2px Slot Ticks */
+#rib-openA, #openA {
+  border: 1px solid transparent !important;
+  border-left: 2px solid #ef4444 !important;
+  color: var(--ink) !important;
+  border-radius: 3px !important;
+}
+#rib-openB, #openB {
+  border: 1px solid transparent !important;
+  border-left: 2px solid #10b981 !important;
+  color: var(--ink) !important;
+  border-radius: 3px !important;
+}
+#rib-openA:hover, #openA:hover,
+#rib-openB:hover, #openB:hover {
+  background: var(--btnh) !important;
+}
+.rp-ribbon-panel,
+.ribbon {
+  overflow-x: auto !important;
+  scrollbar-width: thin;
+}
+.rp-ribbon-panel select,
+.ribbon select {
+  min-width: 96px !important;
+  max-width: 175px !important;
+  height: 24px !important;
+  padding: 1px 6px !important;
+  font-size: 11.5px !important;
+  background: var(--btn) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink) !important;
+  border-radius: 3px !important;
+}
+.rp-ribbon-panel .cap,
+.ribbon .cap {
+  font-size: 9.5px !important;
+  letter-spacing: 0.06em !important;
+  color: var(--mute2) !important;
+}

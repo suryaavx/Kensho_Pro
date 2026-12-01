@@ -4,3 +4,5 @@ out_pkg/
 tests/run/
 tests/pdfs/
 test_out/
+*.log
+.DS_Store

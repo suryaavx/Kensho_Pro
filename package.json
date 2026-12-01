@@ -28,7 +28,8 @@
     "test:e2e": "node --test Tests/e2e/*/*.test.js",
     "test:perf": "node tools/run-performance-tests.js",
     "test:quality": "node tools/run-quality-checks.js",
-    "report:quality": "node tools/generate-quality-report.js"
+    "report:quality": "node tools/generate-quality-report.js",
+    "capture:media": "electron tools/capture-readme-media.js"
   },
   "devDependencies": {
     "electron": "^45.3.2",
